@@ -13,8 +13,8 @@ A personal portfolio for **Andhika Bayuputra**, a fullstack developer. The site 
 Current state:
 
 - Phase 1 (audit and planning) and Phase 2 (foundation) are complete.
-- Phase 3 (navigation and hero) is implemented and verified but **not committed**.
-- Phase 3 still has open revisions listed in `docs/PROJECT_ROADMAP.md`.
+- Phase 3 is implemented and verified but **not committed**.
+- Remaining Phase 3 items: manual browser QA and the commit itself.
 - Phase 4 and later phases have not started.
 
 The site is English-only. There is no language switcher. Dark mode is the default. The visual direction is **Modern Tech × Retro Tech**.
@@ -93,7 +93,7 @@ Versions below reflect `package.json`. Do not upgrade, downgrade, add, or remove
 │   ├── PROJECT_AUDIT.md     # Local only, excluded from Git
 │   └── PROJECT_ROADMAP.md
 ├── hooks/                   # useActiveSection, useTypewriter
-├── lib/                     # cn()
+├── lib/                     # cn(), social URL validation
 ├── public/
 │   └── images/brand/        # logo-ab.svg, logo-ab.png
 ├── types/                   # Shared TypeScript types
@@ -149,7 +149,7 @@ The full specification is in `docs/DESIGN_SPEC.md`. Summary of non-negotiable de
 - No language switcher. All user-facing copy is English.
 - The Hero name and role must never wrap to a second line. Use responsive typography and clamp/overflow protection rather than shrinking text arbitrarily.
 - Social links render only when a valid URL exists. Empty or placeholder URLs are filtered out.
-- Personal logo assets live in `public/images/brand/`. Use them only when integration is explicitly part of the task.
+- The navbar uses `logo-ab.png` from `public/images/brand/`. Keep the mark's aspect ratio and palette; do not recolor it.
 
 ---
 
@@ -176,7 +176,7 @@ The full specification is in `docs/DESIGN_SPEC.md`. Summary of non-negotiable de
 - Parallax, custom cursors, and magnetic buttons are optional and must be disabled on touch devices and under `prefers-reduced-motion`.
 - Typing animation is implemented in `hooks/useTypewriter.ts` and must remain hydration-safe. Do not render different text on the server and first client render.
 - Under reduced motion, show static content: the name plus the primary role, no typing, no floating, no blinking caret.
-- HeroVisual motion is planned, not yet implemented: a slow float, a subtle light sweep, and a hover state that pauses floating and slightly scales the element. Keep the effect quiet.
+- HeroVisual motion is implemented with CSS keyframes: a slow float, a subtle malachite sweep, and a hover state that pauses floating and scales the card to 1.05. Keep the effect quiet.
 
 ---
 
@@ -201,7 +201,7 @@ The full specification is in `docs/DESIGN_SPEC.md`. Summary of non-negotiable de
 - **Never invent** projects, employers, education, statistics, testimonials, URLs, emails, or achievements.
 - Placeholder content must be visibly marked as placeholder in the UI and in `data/`.
 - The old `"20+ Projects shipped"` statistic is invalid and must not return.
-- Only `https://github.com/Andhycode` is a confirmed social URL. LinkedIn, Instagram, WhatsApp, and email remain empty until the owner provides them.
+- Social values live in `data/profile.ts`. Render a link only when `lib/social.ts` accepts it: an absolute `http(s)` URL or a valid `mailto:` address. Entries marked `isPlaceholder` stay hidden. Never invent or guess a URL.
 - GitHub activity may show public repository data only. Do not display contribution graphs or counts without a valid data source or token.
 - A CV download link may appear only when the PDF actually exists in `public/documents/`.
 - Contact uses a `mailto` fallback until a real backend exists. Do not add a form that silently fails.

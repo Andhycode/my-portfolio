@@ -37,7 +37,7 @@ Working tree at the time of writing:
 
 - Modified: `app/globals.css`, `app/layout.tsx`, `app/page.tsx`.
 - New: `components/navigation/`, `components/sections/`, `components/ui/IconButton.tsx`, `data/`, `hooks/`, `types/`, `public/images/brand/`.
-- New documentation: `AGENTS.md`, `docs/DESIGN_SPEC.md`, `docs/PROJECT_ROADMAP.md`.
+- Documentation was committed as `71d11d3` (`docs: add project guidelines and development roadmap`); the status updates from this refinement remain uncommitted.
 
 ---
 
@@ -113,12 +113,12 @@ Notes:
 
 ## Phase 3 — Navigation & Hero
 
-**Status: Implemented and verified; not committed; revisions open.**
+**Status: Implemented and verified; not committed; final revisions open.**
 
 ### Implemented
 
 - [x] Floating desktop navbar with a translucent pill, border, blur, and shadow.
-- [x] Brand link with a text `AB` badge and wordmark.
+- [x] Brand link with the provided `logo-ab.png` mark and wordmark.
 - [x] Desktop navigation items: Home, About, Skills, Projects, Experience, Contact.
 - [x] Active-section tracking with `requestAnimationFrame` and `aria-current="location"`.
 - [x] Dark/light theme toggle with accessible label and persisted preference.
@@ -133,7 +133,9 @@ Notes:
 - [x] Blinking caret with reduced-motion fallback.
 - [x] Hydration-safe typing output; static text for crawlers via `sr-only`.
 - [x] Primary CTA "View Projects" and secondary CTA "Contact Me".
-- [x] Social row that filters out empty or placeholder URLs.
+- [x] Social row that renders only valid, non-placeholder URLs through `lib/social.ts`.
+- [x] Hero name and role held to a single line with a container-relative fluid type scale.
+- [x] Social URLs validated: absolute `http(s)` or valid `mailto:`; scheme-less and placeholder entries hidden.
 - [x] Terminal-inspired `HeroVisual` with status readouts and floating cards.
 - [x] Placeholder sections for About, Skills, Projects, Experience, and Contact.
 - [x] Skip link and focusable `main` target.
@@ -158,6 +160,23 @@ Verification was run against the Phase 3 implementation. Results:
 | Reduced-motion CSS | Present in built CSS |
 | Scroll padding | `scroll-padding-top: 6rem` present; no stacked `scroll-margin` |
 
+### Refinement verification
+
+The Phase 3 refinements (no-wrap typography, social validation, logo integration) were verified after the edits. `npm` startup hung on the loaded machine, so the same local binaries behind the npm scripts were invoked directly.
+
+| Check | Result |
+|---|---|
+| `node_modules/.bin/tsc --noEmit` | Passed, exit 0 |
+| `node_modules/.bin/eslint` | Passed, exit 0, no errors or warnings |
+| `node_modules/.bin/next build` | Passed; static `/` and `/_not-found` |
+| `next start` + curl `/` | HTTP 200 |
+| `next start` + curl unknown route | HTTP 404 |
+| Rendered social links | 5 valid `href` values: GitHub, LinkedIn, Instagram, WhatsApp, `mailto:` email |
+| Empty `href` attributes | 0 |
+| Navbar logo | `next/image` element rendered; optimized asset returns HTTP 200 |
+| Compiled CSS | `container-type:inline-size`, `font-size:clamp(1.75rem,10cqw,3.5rem)`, and `white-space:nowrap` present |
+| Old heading classes | Absent from source and from the rebuilt CSS |
+
 Limitations:
 
 - No headless browser was available in the environment, so click, hover, and animation behavior was reviewed in code and through SSR output, not automated browser tests.
@@ -165,10 +184,11 @@ Limitations:
 
 ### Pending revisions
 
-- [ ] **No text wrapping in the hero.** The name and role must stay on one line at every supported viewport. The current heading uses `max-w-[18ch]` with `text-balance`, which can wrap. Replace with a fluid scale and explicit no-wrap behavior that does not overflow.
-- [ ] **Responsive typography audit.** Confirm no horizontal overflow from 320 px upward, including long role names and the hero heading.
-- [ ] **HeroVisual motion polish.** Add the slow float, subtle light sweep, and hover pause with a slight scale. Disable all of it under reduced motion.
-- [ ] **Logo integration.** Replace the text `AB` badge with the brand asset from `public/images/brand/`, or confirm the text badge is the intended final mark.
+- [x] **No text wrapping in the hero.** The heading uses a container-relative `clamp(1.75rem, 10cqw, 3.5rem)` scale with `whitespace-nowrap`, sized from measured Geist SemiBold metrics so the longest role fits from 320 px upward.
+- [x] **Responsive typography audit.** Checked against measured font metrics, the compiled CSS, and SSR output at the supported breakpoints. A real-browser pass remains part of manual QA.
+- [x] **HeroVisual motion polish.** The three floating cards have staggered 7.5–9 s floats, low-opacity malachite sweeps on 11–13 s cycles, and hover-capable pointer states that pause the float and scale to 1.05. All motion is disabled under reduced motion.
+- [x] **Logo integration.** The navbar renders `logo-ab.png` through `next/image` with a static import, so a missing asset fails the build instead of shipping a broken image.
+- [x] **Social link validation.** `lib/social.ts` skips placeholder entries and rejects malformed or non-absolute URLs; the LinkedIn value now includes its scheme.
 - [ ] **Manual browser QA.** Check menu open/close, Escape, resize, theme toggle, active-section highlighting, typing loop, and reduced-motion rendering in a real browser.
 - [ ] **Commit Phase 3.** Not committed. Requires approval and a final verification run.
 
@@ -176,7 +196,7 @@ Limitations:
 
 - The mobile menu does not lock body scroll. It is a navigation list, not a modal.
 - The availability label "Open to opportunities" is a marked placeholder.
-- Only the GitHub URL is real; other social entries are empty and filtered out.
+- All five social entries now carry values in `data/profile.ts`; `lib/social.ts` hides anything placeholder, scheme-less, or malformed.
 - Placeholder sections exist so anchors and active-section tracking work. They are not Phase 4 content.
 
 ---
@@ -326,10 +346,10 @@ These items gate final content. They do not block structural work, but must not 
 
 ### Contact
 
-- [ ] Email address
-- [ ] WhatsApp number in international format
-- [ ] LinkedIn URL
-- [ ] Instagram URL (optional)
+- [x] Email address — `andhisan283@gmail.com` in `data/profile.ts`
+- [x] WhatsApp number in international format — `https://wa.me/6285871594124`
+- [x] LinkedIn URL — `https://linkedin.com/in/andhika-bayuputra-652a08421`
+- [x] Instagram URL — `https://instagram.com/andhyx28`
 - [ ] Confirmed availability status
 - [ ] Specific city or location
 
@@ -383,7 +403,7 @@ Do not commit without approval. When approved, a clean sequence is:
 ```text
 docs: add project instructions, design spec, and roadmap
 feat: add floating navigation and hero section
-fix: prevent hero heading text wrapping
+fix: refine hero typography, social links, and brand mark
 ```
 
 If Phase 3 revisions and the documentation are approved together, keep them as separate commits so the design decisions and the implementation remain reviewable.

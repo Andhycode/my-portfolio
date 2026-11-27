@@ -50,14 +50,14 @@ Avoid:
 | `public/images/brand/logo-ab.svg` | SVG, 512×512 | "AB" mark with flanking angle brackets, dark background `#0D0D0D`, light glyph `#C2C6CD`, green accent `#33EC5C` |
 | `public/images/brand/logo-ab.png` | PNG, 512×512, RGBA | Raster fallback of the same mark |
 
-**Pending revision:** the navbar still uses a text badge (`AB`) instead of the logo asset. Integrating the logo is part of Phase 3 polish. Until then, do not claim the brand asset is in use.
+**Implemented:** the navbar renders `logo-ab.png` at 32×32 through `next/image` with a static import and an empty `alt`. The surrounding home link carries the accessible name, and the image is preloaded because it sits in the fixed header.
 
 Usage rules:
 
 - Preserve the mark's aspect ratio.
 - Do not recolor the logo to match theme tokens; the asset carries its own palette.
 - Provide an accessible name on the surrounding link, not on the decorative image.
-- Use the SVG where possible; the PNG is a fallback for contexts that cannot render SVG.
+- The navbar uses the PNG so `next/image` can serve an optimized raster; keep the SVG for large or vector-only contexts.
 
 ---
 
@@ -119,7 +119,7 @@ Usage rules:
 
 | Element | Size | Details |
 |---|---|---|
-| Hero name/role | `text-4xl` → `sm:text-5xl` → `lg:text-6xl` | Weight 600, leading 1.05, tracking −0.04em |
+| Hero name/role | `clamp(1.75rem, 10cqw, 3.5rem)` | Weight 600, leading 1.05, tracking −0.04em; single line |
 | Section heading | `text-3xl` → `md:text-5xl` | Weight 600, tracking tight |
 | Body | `text-sm` → `sm:text-base` | Leading 7 |
 | Intro paragraph | `text-sm` → `sm:text-base` | Max width `max-w-xl` |
@@ -131,7 +131,7 @@ Usage rules:
 
 - **Final:** the Hero name and role must not wrap. They occupy a single line at every supported viewport.
 - **Final:** use responsive typography to prevent horizontal overflow.
-- **Pending revision:** the current heading uses `max-w-[18ch]` with `text-balance`, which can wrap. Replace with a fluid `clamp()` scale and no-wrap behavior that stays inside the container.
+- **Implemented:** the heading uses `clamp(1.75rem, 10cqw, 3.5rem)` inside an inline-size container with `whitespace-nowrap`. The scale is derived from measured Geist SemiBold metrics (the longest role, "Fullstack Developer", is about 9.62em before tracking), so it stays on one line from 320 px upward. Re-check the scale if the name, roles, or font change.
 - Do not use more than two font families.
 - Do not use letter-spacing on body copy; reserve wide tracking for uppercase mono labels.
 - Keep line length for prose around 60–75 characters.
@@ -202,7 +202,7 @@ Do not add scroll hijacking, scroll-snap traps, or custom scroll containers.
 
 - Fixed at the top: `top-3` → `sm:top-4`, with horizontal page padding.
 - Floating pill: `max-w-5xl`, height `h-14` → `sm:h-16`, `rounded-2xl`, 1 px border, translucent background (`bg-background/80`), `backdrop-blur-xl`, soft shadow.
-- Left: brand link. Current mark is a square `AB` badge with primary tint; brand text `Andhika.` appears from `sm` upward. The logo asset is planned for this slot.
+- Left: brand link with the 32×32 `logo-ab.png` mark and the `Andhika.` wordmark, which appears from `sm` upward. The image is decorative (`alt=""`); the link carries `aria-label="Andhika Bayuputra — home"`.
 - Center: navigation links at `md` and above. Items: Home, About, Skills, Projects, Experience, Contact.
 - Active item: `bg-surface`, full text color, `aria-current="location"`.
 - Inactive item: muted text, hover to full text color.
@@ -274,7 +274,7 @@ Do not add scroll hijacking, scroll-snap traps, or custom scroll containers.
 - Hydration-safe: server and first client render both show empty typed text; animation starts after mount.
 - Reduced motion: static name plus primary role, no typing, no caret blink.
 
-**Pending revision:** enforce the no-wrap rule described in section 4. The current `max-w-[18ch]` constraint permits wrapping.
+**Implemented:** the heading stays on one line at every supported viewport. The container exposes `container-type: inline-size`; the heading uses `clamp(1.75rem, 10cqw, 3.5rem)` with `whitespace-nowrap`. This replaces the previous character-width cap and text balancing, which allowed wrapping.
 
 ### CTAs
 
@@ -286,7 +286,7 @@ Do not add scroll hijacking, scroll-snap traps, or custom scroll containers.
 ### Social row
 
 - Label "Find me" with a short rule.
-- Only links with a non-empty URL are rendered. Currently only GitHub is shown.
+- Entries are filtered by `getVisibleSocials` in `lib/social.ts`: placeholder entries are skipped, the `href` is trimmed, `mailto:` values must match a basic email pattern, and other links must parse as absolute `http(s)` URLs. GitHub, LinkedIn, Instagram, WhatsApp, and email all render because each now has a valid value; incomplete or invalid entries stay hidden.
 - Circular 36 px icon links with accessible labels and tooltips.
 - External links use `target="_blank"` and `rel="noopener noreferrer"`.
 - A contact icon always links to `#contact`.
@@ -297,7 +297,7 @@ Do not add scroll hijacking, scroll-snap traps, or custom scroll containers.
 
 ## 8. HeroVisual
 
-**Implemented (static).**
+**Implemented.**
 
 A terminal-inspired workspace card, not a screenshot.
 
@@ -315,13 +315,13 @@ Structure:
 - Floating cards: "Focus" (Web + mobile), location, "always compiling". Hidden progressively below `md`/`sm`.
 - Decorative corner `+` marks.
 
-**Planned polish:**
+**Motion polish (implemented):**
 
-- Slow floating animation (roughly 6–8 s, small vertical translation, ease-in-out loop).
-- Subtle diagonal light sweep at a long interval, low opacity, no rainbow gradient.
-- Hover interaction: floating pauses and the card scales slightly (about 1.02) with a short ease-out.
-- All motion disabled under `prefers-reduced-motion`.
-- Animation is refined during the styling pass, not during structural work.
+- The three floating cards use CSS keyframes with a 6 px vertical translation, staggered durations of 7.5 s / 9 s / 8.5 s and negative delays, ease-in-out, infinite loop.
+- A low-opacity malachite (`#0BDA51`) sweep crosses each card on a longer 11–13 s cycle. It sits behind the text and is invisible at rest.
+- On hover-capable pointers, hovering a card pauses its float and scales the surface to 1.05 with a 200 ms ease-out and a slightly stronger green glow. Leaving restores float, size, and glow.
+- All motion is disabled under `prefers-reduced-motion`; the sweep stays hidden and the cards remain static and readable.
+- The cards contain no controls. Their text is always visible, so touch and keyboard users are not required to hover to access information.
 
 **Final constraints:** no excessive glow, no neon, no heavy glassmorphism. The card may use translucency and shadow, but must remain legible.
 
@@ -507,8 +507,9 @@ A safe, simulated terminal. It never executes OS commands.
 | Mobile icon swap | 150 ms | ease-out | Rotate and fade |
 | Section reveal | 400–700 ms | ease-out | Opacity plus 8–16 px translate |
 | Stagger | 40–80 ms | ease-out | Small groups only |
-| HeroVisual float | 6–8 s loop | ease-in-out | Planned |
-| HeroVisual hover | 200–250 ms | ease-out | Pause float, scale ≈1.02 |
+| HeroVisual float | 7.5–9 s loop | ease-in-out | 6 px rise, staggered delays |
+| HeroVisual light sweep | 11–13 s loop | linear | Low-opacity malachite, behind text |
+| HeroVisual hover | 200 ms | ease-out | Pause float, scale 1.05, subtle glow |
 
 Rules:
 
@@ -573,10 +574,12 @@ The following items are not yet complete. Track them in `docs/PROJECT_ROADMAP.md
 
 | Item | Status |
 |---|---|
-| Hero name and role never wrap | Pending revision |
-| Responsive typography audit with no horizontal overflow | Pending revision |
-| HeroVisual float, light sweep, hover pause/scale | Planned |
-| Personal logo integration in the navbar | Pending revision |
+| Hero name and role never wrap | Implemented |
+| Responsive typography audit with no horizontal overflow | Implemented (metric-based); real-browser check pending |
+| HeroVisual float, light sweep, hover pause/scale | Implemented |
+| Personal logo integration in the navbar | Implemented |
+| Social link validation and filtering | Implemented |
+| Manual browser QA for Phase 3 interactions | Pending |
 | About section | Planned |
 | Skills section | Planned |
 | Projects bento grid, filters, modal, lightbox | Planned |
