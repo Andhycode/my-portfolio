@@ -1,0 +1,591 @@
+# Design Specification — Andhika Bayuputra Portfolio
+
+Reference document for all visual and interaction decisions. Read alongside `AGENTS.md` and `docs/PROJECT_ROADMAP.md`.
+
+## Status legend
+
+| Tag | Meaning |
+|---|---|
+| **Final** | Agreed decision. Do not change without approval. |
+| **Implemented** | Present in the current code and verified. |
+| **Planned** | Agreed direction, not built yet. |
+| **Pending revision** | Implemented, but does not yet meet a final decision. |
+
+Anything not tagged **Implemented** must not be described as finished.
+
+---
+
+## 1. Design philosophy
+
+**Modern Tech × Retro Tech.**
+
+The site should feel like a developer's workspace: precise, calm, and slightly mechanical. Modern layout discipline and clean typography sit next to retro-computing cues — terminal windows, monospace metadata, numbered sections, thin grid lines, and small status readouts.
+
+Principles:
+
+1. **Restrained, not loud.** The design earns attention through structure and detail, not saturation.
+2. **Technical honesty.** Labels, statuses, and terminal text reflect real data or clearly marked placeholders.
+3. **Quiet motion.** Animation supports orientation and feedback. It never delays reading or hijacks scrolling.
+4. **Readable first.** Contrast, type size, and spacing take priority over decorative effects.
+5. **One accent language.** Green is the primary signal color; teal and orange are supporting accents used sparingly.
+
+Avoid:
+
+- Excessive glow or neon outlines.
+- Large multi-color gradients.
+- Heavy glassmorphism or frosted panels over busy backgrounds.
+- Decorative elements that compete with content.
+- Fake dashboards, fake metrics, or fake terminal output.
+
+---
+
+## 2. Brand assets
+
+**Final:** personal logo assets belong in `public/images/brand/`.
+
+**Implemented:** the following files exist:
+
+| File | Format | Notes |
+|---|---|---|
+| `public/images/brand/logo-ab.svg` | SVG, 512×512 | "AB" mark with flanking angle brackets, dark background `#0D0D0D`, light glyph `#C2C6CD`, green accent `#33EC5C` |
+| `public/images/brand/logo-ab.png` | PNG, 512×512, RGBA | Raster fallback of the same mark |
+
+**Pending revision:** the navbar still uses a text badge (`AB`) instead of the logo asset. Integrating the logo is part of Phase 3 polish. Until then, do not claim the brand asset is in use.
+
+Usage rules:
+
+- Preserve the mark's aspect ratio.
+- Do not recolor the logo to match theme tokens; the asset carries its own palette.
+- Provide an accessible name on the surrounding link, not on the decorative image.
+- Use the SVG where possible; the PNG is a fallback for contexts that cannot render SVG.
+
+---
+
+## 3. Color system
+
+**Final:** colors are defined once as CSS variables in `app/globals.css` and mapped to Tailwind utilities through `@theme inline`. Components must use token utilities, not raw hex values.
+
+### Dark theme (default)
+
+| Token | Hex | Usage |
+|---|---|---|
+| `--background` | `#111713` | Page background |
+| `--surface` | `#1B241E` | Cards, panels, nav pills |
+| `--primary` | `#0BDA51` | Primary actions, active states, caret, key accents |
+| `--secondary` | `#20BFC1` | Secondary highlights, links, supporting data |
+| `--accent` | `#F28C38` | Warnings, placeholder markers, small warm accents |
+| `--text` | `#F0F2ED` | Primary text |
+| `--muted` | `#9BA69D` | Secondary text, labels, metadata |
+| `--border` | `#303B33` | Borders, dividers, grid lines |
+
+### Light theme
+
+| Token | Hex | Usage |
+|---|---|---|
+| `--background` | `#F5F7F3` | Page background |
+| `--surface` | `#FFFFFF` | Cards, panels, nav pills |
+| `--primary` | `#087F39` | Primary actions, active states, caret |
+| `--secondary` | `#168F91` | Secondary highlights |
+| `--accent` | `#D97726` | Placeholder markers, warm accents |
+| `--text` | `#202820` | Primary text |
+| `--muted` | `#68736A` | Secondary text |
+| `--border` | `#DDE3DC` | Borders, dividers |
+
+### Rules
+
+- Dark mode is the default. `next-themes` stores the choice in `localStorage`; system preference is not used (`enableSystem={false}`).
+- Both themes must remain fully usable. Never design a component for dark mode only.
+- Text and background combinations must meet WCAG AA: 4.5:1 for body text, 3:1 for large text and essential UI boundaries.
+- Muted text is for supporting information, not for essential body copy.
+- Do not introduce new brand hues. Opacity variants of existing tokens are acceptable.
+- Selection uses a 28% primary tint. Focus rings use the primary color.
+- Subtle background washes (for example `bg-primary/10`) are acceptable; large saturated fills are not.
+
+---
+
+## 4. Typography
+
+**Implemented:** Geist Sans and Geist Mono are loaded with `next/font/google` and exposed as `--font-geist-sans` and `--font-geist-mono`.
+
+### Roles
+
+| Role | Family | Notes |
+|---|---|---|
+| Body and headings | Geist Sans | Neutral, modern, high legibility |
+| Labels, metadata, terminal, code | Geist Mono | Uppercase with wide tracking for labels |
+| Numbers and section indices | Geist Mono | `01`, `02`, … used as structural markers |
+
+### Type scale (current and intended)
+
+| Element | Size | Details |
+|---|---|---|
+| Hero name/role | `text-4xl` → `sm:text-5xl` → `lg:text-6xl` | Weight 600, leading 1.05, tracking −0.04em |
+| Section heading | `text-3xl` → `md:text-5xl` | Weight 600, tracking tight |
+| Body | `text-sm` → `sm:text-base` | Leading 7 |
+| Intro paragraph | `text-sm` → `sm:text-base` | Max width `max-w-xl` |
+| Eyebrow label | `text-xs` | Mono, uppercase, tracking 0.24em |
+| Metadata label | `10–12px` | Mono, uppercase, tracking 0.18–0.20em |
+| Button label | `text-sm` → `text-base` (large) | Weight 500 |
+
+### Rules
+
+- **Final:** the Hero name and role must not wrap. They occupy a single line at every supported viewport.
+- **Final:** use responsive typography to prevent horizontal overflow.
+- **Pending revision:** the current heading uses `max-w-[18ch]` with `text-balance`, which can wrap. Replace with a fluid `clamp()` scale and no-wrap behavior that stays inside the container.
+- Do not use more than two font families.
+- Do not use letter-spacing on body copy; reserve wide tracking for uppercase mono labels.
+- Keep line length for prose around 60–75 characters.
+- Avoid all-caps for sentences; uppercase is for short labels only.
+
+---
+
+## 5. Layout, spacing, and responsive behavior
+
+### Container
+
+**Implemented:** `Container` provides `mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-12` (72rem max width).
+
+The navbar uses its own narrower container: `max-w-5xl`.
+
+### Spacing rhythm
+
+| Context | Value |
+|---|---|
+| Section vertical padding | `py-20` → `sm:py-24` |
+| Hero top padding | `pt-32` → `sm:pt-36` → `lg:pt-40` |
+| Hero bottom padding | `pb-20` → `lg:pb-28` |
+| Heading to content | `mb-10` → `md:mb-14` |
+| Grid gap | `gap-14` → `lg:gap-16` for the hero; `gap-4`/`gap-6` for card grids |
+| Inline gaps | `gap-2`, `gap-3`, `gap-2.5` for compact controls |
+
+Use multiples of 4 px. Avoid arbitrary spacing values unless matching an existing pattern.
+
+### Breakpoints
+
+Tailwind defaults:
+
+| Name | Min width | Primary use |
+|---|---|---|
+| `sm` | 640 px | Larger type, two-column micro-layouts |
+| `md` | 768 px | Desktop navbar, two-column card grids |
+| `lg` | 1024 px | Split hero, multi-column sections |
+| `xl` | 1280 px | Optional wide refinements |
+
+### Responsive rules
+
+- Mobile-first: base styles target the smallest viewport.
+- No horizontal scrolling at 320 px.
+- The navbar becomes the mobile menu below `md`.
+- The hero stacks below `lg`; the visual follows the text.
+- Decorative floating elements may hide below `sm` or `md` rather than crowd the layout.
+- Prefer responsive type and flexible grids over fixed widths.
+- Test with long content: long role names, long project titles, long URLs.
+
+### Scroll behavior
+
+**Implemented:**
+
+- Native smooth scrolling via `scroll-behavior: smooth`.
+- `scroll-padding-top: 6rem` so anchored sections clear the floating navbar.
+- `data-scroll-behavior="smooth"` on `<html>` for Next.js navigation.
+- Under `prefers-reduced-motion`, smooth scrolling is disabled.
+
+Do not add scroll hijacking, scroll-snap traps, or custom scroll containers.
+
+---
+
+## 6. Navbar and mobile navigation
+
+**Implemented.**
+
+### Desktop navbar
+
+- Fixed at the top: `top-3` → `sm:top-4`, with horizontal page padding.
+- Floating pill: `max-w-5xl`, height `h-14` → `sm:h-16`, `rounded-2xl`, 1 px border, translucent background (`bg-background/80`), `backdrop-blur-xl`, soft shadow.
+- Left: brand link. Current mark is a square `AB` badge with primary tint; brand text `Andhika.` appears from `sm` upward. The logo asset is planned for this slot.
+- Center: navigation links at `md` and above. Items: Home, About, Skills, Projects, Experience, Contact.
+- Active item: `bg-surface`, full text color, `aria-current="location"`.
+- Inactive item: muted text, hover to full text color.
+- Right: theme toggle and, below `md`, the menu button.
+- Focus rings: 2 px primary ring with background offset.
+
+### Theme toggle
+
+**Implemented.**
+
+- Circular icon button, 36×36 px.
+- Moon icon in light mode, sun icon in dark mode.
+- Accessible label: "Toggle color theme".
+- Switches between `light` and `dark`; persists via `next-themes`.
+
+### Mobile menu
+
+**Implemented.**
+
+- Trigger: hamburger icon, animated to an X. Rotation and fade are disabled under reduced motion.
+- Panel: below the navbar, same max width, rounded 2xl, 1 px border, `bg-background/95`, `backdrop-blur-xl`, strong shadow.
+- Maximum height `calc(100svh - 6rem)` with internal scrolling.
+- Items are full-width rows with the label on the left and a mono index (`01`–`06`) on the right.
+- Active row uses the surface background.
+- Opens with fade and a small downward shift (8 px), 180 ms ease-out.
+- Closes on link click, Escape, or resize to `md` and above.
+- Body scroll is not locked. The panel is a navigation list, not a modal.
+- `aria-expanded` and `aria-controls` are set on the trigger.
+
+**Planned:** consider returning focus to the trigger when the menu closes via Escape, and keep `aria-controls` pointing to a mounted element.
+
+---
+
+## 7. Hero
+
+**Implemented.**
+
+### Split layout
+
+- Full-width section with `id="home"`.
+- Grid: single column below `lg`; two columns at `lg` with `1.05fr 0.95fr` and a 4rem gap.
+- Left column: status pills, typing heading, intro, CTAs, social row.
+- Right column: `HeroVisual`.
+- Text column is capped at `max-w-2xl`; intro at `max-w-xl`.
+- A "Scroll to explore" cue sits at the bottom center from `lg` upward.
+
+### Background
+
+- 64×64 px grid lines built from the border token at 14% opacity, masked by a radial gradient so the edges fade out.
+- Two soft color washes: primary at the top right, secondary at the lower left, both heavily blurred and low opacity.
+- These are subtle depth cues, not glow effects. Do not increase their intensity.
+
+### Status pills
+
+- Availability pill: mono uppercase 10 px, bordered, dot indicator, optional `*` placeholder marker with tooltip.
+- Location pill: map pin icon in secondary color, same shape and type.
+- Pills wrap on narrow screens.
+
+### Typing heading
+
+**Implemented.**
+
+- Sequence: full name, then each role, looping.
+- Greeting changes with the sequence: "Hello, I'm" for the name, "I'm a" for roles.
+- Default timings: type 70 ms, delete 35 ms, hold 1600 ms, gap 350 ms.
+- Caret: 0.08em wide, 0.82em tall, primary color, blinking at 1.1 s using a step function.
+- The heading has an `aria-label` containing the name and all roles.
+- A visually hidden line provides static text for crawlers and no-JS contexts.
+- Hydration-safe: server and first client render both show empty typed text; animation starts after mount.
+- Reduced motion: static name plus primary role, no typing, no caret blink.
+
+**Pending revision:** enforce the no-wrap rule described in section 4. The current `max-w-[18ch]` constraint permits wrapping.
+
+### CTAs
+
+- Primary: "View Projects" → `#projects`, primary fill, arrow-up-right icon.
+- Secondary: "Contact Me" → `#contact`, outline variant, mail icon.
+- Both use the shared `Button` primitive, `lg` size.
+- Buttons wrap on narrow screens.
+
+### Social row
+
+- Label "Find me" with a short rule.
+- Only links with a non-empty URL are rendered. Currently only GitHub is shown.
+- Circular 36 px icon links with accessible labels and tooltips.
+- External links use `target="_blank"` and `rel="noopener noreferrer"`.
+- A contact icon always links to `#contact`.
+
+**Final:** never render an empty or placeholder social URL. Filtering is required, not optional.
+
+---
+
+## 8. HeroVisual
+
+**Implemented (static).**
+
+A terminal-inspired workspace card, not a screenshot.
+
+Structure:
+
+- Outer wrapper with a soft primary wash behind it.
+- Window card: rounded 2xl, 1 px border, surface background at 85% opacity, shadow, subtle backdrop blur.
+- Title bar: three colored dots (accent, secondary, primary), host label `andhika@desk`, terminal icon.
+- Body in Geist Mono, 12 px, generous line height:
+  - `$ whoami` → full name.
+  - `$ role --current` → primary role in secondary color.
+  - `$ stack --focus` → first three stack items.
+  - Stack chips for all focus items.
+  - Footer: status dot, "system online", "200 OK".
+- Floating cards: "Focus" (Web + mobile), location, "always compiling". Hidden progressively below `md`/`sm`.
+- Decorative corner `+` marks.
+
+**Planned polish:**
+
+- Slow floating animation (roughly 6–8 s, small vertical translation, ease-in-out loop).
+- Subtle diagonal light sweep at a long interval, low opacity, no rainbow gradient.
+- Hover interaction: floating pauses and the card scales slightly (about 1.02) with a short ease-out.
+- All motion disabled under `prefers-reduced-motion`.
+- Animation is refined during the styling pass, not during structural work.
+
+**Final constraints:** no excessive glow, no neon, no heavy glassmorphism. The card may use translucency and shadow, but must remain legible.
+
+---
+
+## 9. Content sections
+
+The current About, Skills, Projects, Experience, and Contact sections are **placeholders** with real anchors. They exist so navigation and active-section tracking work. Their headings and descriptions describe intent, not delivered content.
+
+**Planned:** Phase 4 replaces the placeholders with the layouts below.
+
+### 9.1 About
+
+- Eyebrow: "About me".
+- Heading: "Get to know me."
+- Layout: two columns at `lg`; narrative on the left, a compact facts panel on the right.
+- Narrative: short introduction, development interests, and educational context. No invented biography.
+- Facts panel: location, focus areas, current learning, availability — each only if confirmed.
+- Optional portrait: only when a real photo is provided. Use `next/image` with explicit dimensions.
+- Keep the section text-led; avoid decorative filler.
+
+### 9.2 Skills
+
+- Eyebrow: "Skills & tech stack".
+- Heading: "Tools I work with."
+- Group by category: languages, frontend, backend, mobile, databases, tools.
+- Each skill is a chip with an icon where a brand logo exists (`react-icons`) or a Lucide fallback.
+- Do not show percentage bars, proficiency scores, or invented years of experience.
+- Optional short note per group explaining how the tools are used.
+- Responsive: two columns at `md`, three or four at `lg`.
+
+### 9.3 Projects
+
+- Eyebrow: "Featured projects".
+- Heading: "Things I have built."
+- Bento grid (section 10).
+- Category filter chips: All plus real categories. Filtering must be keyboard accessible and announce the result count.
+- Cards show title, short description, tech chips, and links that exist.
+- No placeholder project may look like a real shipped product. Until real data exists, show an honest empty/placeholder state.
+- Sorting is by editorial order, not invented popularity.
+
+### 9.4 Experience
+
+- Eyebrow: "Experience & education".
+- Heading: "The journey so far."
+- Vertical timeline with a thin rule and compact nodes.
+- Education and experience are separate groups.
+- Each entry: title, organization, period, one or two lines of context.
+- Missing entries use a clearly marked placeholder, not a fabricated role.
+- Mobile: single column with the rule on the left.
+
+### 9.5 Contact
+
+- Eyebrow: "Contact".
+- Heading: "Let's build something."
+- Primary action: email link. Until an email exists, the section explains that contact details are being finalized rather than showing a dead form.
+- Secondary actions: WhatsApp, LinkedIn, GitHub — only if valid.
+- If a form is added later, it must have a working backend or use a `mailto` fallback. Never ship a form that silently discards messages.
+- Include a short response-time note only if it is true.
+
+### 9.6 Footer
+
+**Planned.**
+
+- One compact row at `lg`, stacked on mobile.
+- Left: brand mark and a short line.
+- Center or right: section links and valid social links.
+- Bottom: copyright with the current year, "Built with Next.js and Tailwind CSS".
+- Optional back-to-top link.
+- No newsletter signup, no fake legal pages, no dead links.
+
+---
+
+## 10. Bento project layout
+
+**Planned.**
+
+- Grid: one column on mobile, two at `md`, twelve columns at `lg`.
+- Gaps: `gap-4` → `sm:gap-6`.
+- Card radius: 1rem–1.5rem, consistent within the grid.
+- Border: 1 px border token; surface background.
+- Card padding: 1.25rem → 1.5rem.
+- One featured card may span `lg:col-span-7` and two rows; supporting cards fill the remaining space.
+- Compact cards span 4 columns; wide cards span 8.
+- Every card must remain readable at a single-column span. Do not rely on a card being wide.
+- Hover: border shifts toward primary and the card lifts by 2–4 px. No large scale, no glow.
+- Focus: the whole card is a single link target when it opens a detail view; nested links need separate hit areas and labels.
+- Images: `next/image`, fixed aspect ratio, `sizes` set, no layout shift.
+- Empty state: a dashed placeholder card with a clear "Projects coming soon" message and no fake metadata.
+
+---
+
+## 11. Project detail modal and image lightbox
+
+**Planned.**
+
+### Modal
+
+- Triggered from a project card; URL state is optional but preferred so the view can be shared.
+- Overlay: near-black at 60–70% with a light blur.
+- Panel: centered, `max-w-3xl`, max height `90svh`, internal scrolling, 1.5rem radius, 1 px border, surface background.
+- Content: title, summary, role, tech stack, links that exist, and a longer description.
+- Close: visible close button, Escape, and overlay click.
+- Behavior: focus trap, initial focus on the panel or close button, focus restored to the trigger, background scroll locked, `role="dialog"`, `aria-modal="true"`, `aria-labelledby`.
+- Mobile: near-full-width panel with safe-area padding.
+- Reduced motion: instant open/close, no scale or slide.
+
+### Lightbox
+
+- Full-screen viewer for project screenshots.
+- Backdrop near-black; image contained within 85–90% of the viewport.
+- Controls: previous, next, close; counter such as "2 / 5".
+- Keyboard: arrow keys, Escape, Tab within controls.
+- Alt text comes from project data; decorative thumbnails are marked appropriately.
+- No swipe-only interaction; provide visible buttons.
+- Reduced motion: no zoom transition.
+
+---
+
+## 12. Developer Terminal
+
+**Planned (Phase 5).**
+
+A safe, simulated terminal. It never executes OS commands.
+
+- Section with a terminal window styled like `HeroVisual`, but larger and interactive.
+- Prompt: `guest@andhika:~$`.
+- Input with a visible label and mono font; command history with arrow keys.
+- Allowlisted commands only: `help`, `whoami`, `about`, `skills`, `projects`, `experience`, `contact`, `theme`, `clear`.
+- Unknown commands return a short, friendly message and a pointer to `help`.
+- Output is plain text; no HTML injection. Long output scrolls within the panel.
+- Output region uses `aria-live="polite"`; the input remains keyboard accessible.
+- Reduced motion: output appears instantly.
+- No fake system information, no fake uptime, no fake network calls.
+- Mobile: input stays above the keyboard; output has a bounded height.
+
+---
+
+## 13. GitHub Activity
+
+**Planned (Phase 5).**
+
+- Server route: `app/api/github/route.ts`.
+- Data: public repositories, primary language, stars, forks, topics, and update time.
+- Cache: server-side revalidation around one hour to respect unauthenticated rate limits.
+- Optional `GITHUB_TOKEN` raises limits; it must never reach the client.
+- Display four to six repositories, newest or manually selected.
+- Contribution graphs and contribution counts are **not** shown. There is no trustworthy unauthenticated source.
+- Loading: skeleton matching the final card size.
+- Error: short message plus a link to the GitHub profile. No fabricated fallback data.
+- Cards follow the project card language: border, surface, mono metadata, restrained hover.
+
+---
+
+## 14. Command Palette
+
+**Planned (Phase 5).**
+
+- Shortcut: `Ctrl + K` on Windows/Linux, `Cmd + K` on macOS.
+- Also reachable from a visible trigger in the navbar or footer.
+- Overlay with a centered panel, `max-w-xl`, search input at the top, result list below.
+- Results include section navigation and real actions only:
+  - Go to Home, About, Skills, Projects, Experience, Contact.
+  - Toggle theme.
+  - Open GitHub.
+  - Copy email — only when an email exists.
+  - Download CV — only when the PDF exists.
+- Search filters by label and keywords; show at most eight results; display a clear empty state.
+- Keyboard: arrow keys move, Enter runs, Escape closes, Tab stays inside the dialog.
+- ARIA: combobox/listbox pattern with `aria-activedescendant`, labelled input, and result counts.
+- Focus returns to the trigger on close; background scroll is locked.
+- Reduced motion: instant appearance.
+
+---
+
+## 15. Motion and interaction guidelines
+
+| Interaction | Duration | Easing | Notes |
+|---|---|---|---|
+| Hover color/border | 150–200 ms | ease | Color and border only |
+| Button press | 150 ms | ease-out | Slight brightness/scale feedback |
+| Navbar/menu open | 180 ms | ease-out | Opacity plus 8 px shift |
+| Mobile icon swap | 150 ms | ease-out | Rotate and fade |
+| Section reveal | 400–700 ms | ease-out | Opacity plus 8–16 px translate |
+| Stagger | 40–80 ms | ease-out | Small groups only |
+| HeroVisual float | 6–8 s loop | ease-in-out | Planned |
+| HeroVisual hover | 200–250 ms | ease-out | Pause float, scale ≈1.02 |
+
+Rules:
+
+- Animate `transform` and `opacity`; avoid width, height, top, and left.
+- One motion idea per element. Do not combine float, glow, and scale simultaneously.
+- No scroll hijacking, no scroll-jacking libraries, no autoplay media.
+- No infinite animation near reading content except the typing caret.
+- Disable decorative motion under `prefers-reduced-motion` and on touch devices where relevant.
+- Keep hover effects subtle; the interface should remain calm.
+- Motion must never be the only signal that an action occurred; pair it with a visible state change.
+
+---
+
+## 16. Accessibility and reduced motion
+
+### Structure
+
+- Landmarks: `header`, `nav`, `main`, `section`, `footer`.
+- One `h1` (the hero heading); section headings are `h2`; subheadings are `h3`.
+- Skip link to `#main-content`, visible on focus.
+- Active navigation uses `aria-current="location"`.
+
+### Keyboard and focus
+
+- Every interactive element is reachable by Tab in a logical order.
+- Focus ring: 2 px primary outline with 3 px offset (global `:focus-visible`).
+- Icon-only buttons have accessible names.
+- Mobile menu closes on Escape.
+- Modals and the command palette trap focus and restore it.
+- Lightbox supports arrow keys and Escape.
+
+### Content
+
+- Images have meaningful `alt` text unless decorative.
+- Do not rely on color alone for status; pair dots with text.
+- Placeholder markers are textual (`*` plus tooltip), not color-only.
+- Links that open a new tab are identifiable by context or label.
+- Error and empty states are written in plain language.
+
+### Motion
+
+- Global CSS disables animations and transitions under `prefers-reduced-motion`.
+- JavaScript-driven motion checks the preference through Motion's `useReducedMotion`.
+- Reduced-motion behavior:
+  - Hero shows the static name and primary role.
+  - Caret does not blink.
+  - Menu and modal transitions are instant.
+  - HeroVisual does not float or sweep.
+  - No parallax, custom cursor, or magnetic effects.
+
+### Targets and contrast
+
+- Minimum target: 36×36 px; primary actions at least 44 px tall.
+- Body text contrast ≥ 4.5:1; large text and UI boundaries ≥ 3:1.
+- Verify both themes after any color change.
+
+---
+
+## 17. Open items and revision tracking
+
+The following items are not yet complete. Track them in `docs/PROJECT_ROADMAP.md`.
+
+| Item | Status |
+|---|---|
+| Hero name and role never wrap | Pending revision |
+| Responsive typography audit with no horizontal overflow | Pending revision |
+| HeroVisual float, light sweep, hover pause/scale | Planned |
+| Personal logo integration in the navbar | Pending revision |
+| About section | Planned |
+| Skills section | Planned |
+| Projects bento grid, filters, modal, lightbox | Planned |
+| Experience timeline | Planned |
+| Contact section and mailto fallback | Planned |
+| Footer | Planned |
+| Developer Terminal | Planned |
+| GitHub Activity | Planned |
+| Command Palette | Planned |
+| Favicon, OG image, sitemap, robots | Planned (Phase 6) |
+
+Placeholders must remain clearly marked until the corresponding content or asset is provided.

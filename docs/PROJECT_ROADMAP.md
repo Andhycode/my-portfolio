@@ -1,0 +1,389 @@
+# Project Roadmap — Andhika Bayuputra Portfolio
+
+Authoritative status tracker for the portfolio. `docs/PROJECT_AUDIT.md` records the Phase 1 audit and decisions as they stood at that time; this roadmap supersedes it for current status.
+
+Related documents: `AGENTS.md`, `docs/DESIGN_SPEC.md`.
+
+## Status legend
+
+| Symbol | Meaning |
+|---|---|
+| `[x]` | Completed and verified. Evidence exists in the repository or in a reported check. |
+| `[ ]` | Not completed, or completed without verification. |
+| **Blocked** | Cannot proceed without missing content, assets, or a decision. |
+
+Rules:
+
+- Never mark an item `[x]` because it is planned, described, or partially drafted.
+- A phase is complete only when its definition of done is met.
+- Update this file in the same change that completes or reopens an item.
+- Record verification commands and outcomes in the phase notes.
+
+---
+
+## Current snapshot
+
+| Phase | Status | Evidence |
+|---|---|---|
+| 1 — Project Audit & Planning | Completed | `docs/PROJECT_AUDIT.md` (local only, excluded from Git) |
+| 2 — Foundation | Completed and committed | Commit `ff764e4` — `chore: initialize portfolio foundation` |
+| 3 — Navigation & Hero | Implemented and verified; **not committed**; revisions open | Working tree changes; verification results below |
+| 4 — Main Portfolio Sections | Not started | — |
+| 5 — Advanced Features | Not started | — |
+| 6 — Testing & Optimization | Not started | — |
+| 7 — Final Review | Not started | — |
+
+Working tree at the time of writing:
+
+- Modified: `app/globals.css`, `app/layout.tsx`, `app/page.tsx`.
+- New: `components/navigation/`, `components/sections/`, `components/ui/IconButton.tsx`, `data/`, `hooks/`, `types/`, `public/images/brand/`.
+- New documentation: `AGENTS.md`, `docs/DESIGN_SPEC.md`, `docs/PROJECT_ROADMAP.md`.
+
+---
+
+## Phase 1 — Project Audit & Planning
+
+**Status: Completed.**
+
+- [x] Inspect the existing workspace and the older sibling project without modifying it.
+- [x] Confirm the new project location: `my-portfolio`, built fresh.
+- [x] Record available content from the old project as draft only.
+- [x] Identify invalid content, including the unverified `"20+ Projects shipped"` statistic.
+- [x] List missing personal content and assets.
+- [x] Choose and pin the dependency set and versions.
+- [x] Decide the content strategy: honest placeholders plus clearly marked draft data.
+- [x] Decide the GitHub Activity approach: unauthenticated public data first; no contribution graph.
+- [x] Document architecture, design system, interaction rules, and content rules.
+- [x] Produce the implementation roadmap.
+
+Evidence: `docs/PROJECT_AUDIT.md`, sections 1–12. The file is intentionally excluded from Git by `.gitignore`.
+
+Notes:
+
+- The audit remains the historical record. Do not edit it to reflect later phases; update this roadmap instead.
+- Phase 1 produced no application code.
+
+---
+
+## Phase 2 — Foundation
+
+**Status: Completed and committed.**
+
+Commit:
+
+```text
+ff764e4fbbb82cc4c98e8c170594154154b6d602
+chore: initialize portfolio foundation
+```
+
+- [x] Initialize the Next.js 16 App Router project without `src/`.
+- [x] Configure TypeScript strict mode plus `noUnusedLocals`, `noUnusedParameters`, and `noFallthroughCasesInSwitch`.
+- [x] Configure Tailwind CSS 4 through `@tailwindcss/postcss`.
+- [x] Define design tokens for dark and light themes in `app/globals.css`.
+- [x] Map tokens to Tailwind utilities with `@theme inline`.
+- [x] Load Geist Sans and Geist Mono through `next/font/google`.
+- [x] Set dark mode as the default with `next-themes` and localStorage persistence.
+- [x] Add base metadata: title, description, keywords, authors, Open Graph, Twitter, robots.
+- [x] Add `metadataBase` using `NEXT_PUBLIC_SITE_URL` with a localhost fallback.
+- [x] Add base styles: background, text, selection, focus-visible, reduced-motion rules.
+- [x] Build UI primitives: `Button`, `Container`, `SectionHeading`.
+- [x] Add the `cn` utility using `clsx` and `tailwind-merge`.
+- [x] Configure ESLint flat config with Next.js core-web-vitals and TypeScript rules.
+- [x] Create `.env.example` and `.gitignore`; exclude local env files and build artifacts.
+- [x] Verify typecheck, lint, build, and a runtime smoke test.
+- [x] Create the initial commit.
+
+Evidence:
+
+| Check | Result |
+|---|---|
+| `npm run typecheck` | Passed |
+| `npm run lint` | Passed, 0 errors, 0 warnings |
+| `npm run build` | Passed; `/` and `/_not-found` prerendered |
+| `next start` + curl | HTTP 200 |
+| Theme script in HTML | Detected before paint |
+| Font preload in HTML | Detected |
+
+Notes:
+
+- `docs/PROJECT_AUDIT.md` was not committed because `.gitignore` excludes it.
+- The Phase 2 page was a temporary placeholder, not the final hero.
+
+---
+
+## Phase 3 — Navigation & Hero
+
+**Status: Implemented and verified; not committed; revisions open.**
+
+### Implemented
+
+- [x] Floating desktop navbar with a translucent pill, border, blur, and shadow.
+- [x] Brand link with a text `AB` badge and wordmark.
+- [x] Desktop navigation items: Home, About, Skills, Projects, Experience, Contact.
+- [x] Active-section tracking with `requestAnimationFrame` and `aria-current="location"`.
+- [x] Dark/light theme toggle with accessible label and persisted preference.
+- [x] Mobile menu with animated hamburger-to-X icon.
+- [x] Mobile menu open/close animation, Escape handling, and close-on-resize.
+- [x] Mobile menu items with numbered indices and active state.
+- [x] Split hero layout: stacked below `lg`, two columns at `lg`.
+- [x] Hero background grid and restrained color washes.
+- [x] Availability and location pills, with the availability placeholder marker.
+- [x] Typing animation cycling through the name and roles.
+- [x] Greeting switches between "Hello, I'm" and "I'm a".
+- [x] Blinking caret with reduced-motion fallback.
+- [x] Hydration-safe typing output; static text for crawlers via `sr-only`.
+- [x] Primary CTA "View Projects" and secondary CTA "Contact Me".
+- [x] Social row that filters out empty or placeholder URLs.
+- [x] Terminal-inspired `HeroVisual` with status readouts and floating cards.
+- [x] Placeholder sections for About, Skills, Projects, Experience, and Contact.
+- [x] Skip link and focusable `main` target.
+- [x] Scroll padding for the floating navbar; no duplicated scroll offsets.
+- [x] Reduced-motion behavior across CSS and JavaScript-driven motion.
+- [x] Verified typecheck, lint, build, and production smoke test.
+
+### Verification evidence
+
+Verification was run against the Phase 3 implementation. Results:
+
+| Check | Result |
+|---|---|
+| `npm run typecheck` | Passed |
+| `npm run lint` | Passed, 0 errors, 0 warnings |
+| `npm run build` | Passed; static `/` and `/_not-found` |
+| `next start` + curl `/` | HTTP 200 |
+| `next start` + curl unknown route | HTTP 404 |
+| Section anchors in SSR HTML | `#home`, `#about`, `#skills`, `#projects`, `#experience`, `#contact` present |
+| Skip link and active nav state | Present in SSR HTML |
+| Theme script default | `dark` detected |
+| Reduced-motion CSS | Present in built CSS |
+| Scroll padding | `scroll-padding-top: 6rem` present; no stacked `scroll-margin` |
+
+Limitations:
+
+- No headless browser was available in the environment, so click, hover, and animation behavior was reviewed in code and through SSR output, not automated browser tests.
+- Re-run all checks after the pending revisions below, before committing.
+
+### Pending revisions
+
+- [ ] **No text wrapping in the hero.** The name and role must stay on one line at every supported viewport. The current heading uses `max-w-[18ch]` with `text-balance`, which can wrap. Replace with a fluid scale and explicit no-wrap behavior that does not overflow.
+- [ ] **Responsive typography audit.** Confirm no horizontal overflow from 320 px upward, including long role names and the hero heading.
+- [ ] **HeroVisual motion polish.** Add the slow float, subtle light sweep, and hover pause with a slight scale. Disable all of it under reduced motion.
+- [ ] **Logo integration.** Replace the text `AB` badge with the brand asset from `public/images/brand/`, or confirm the text badge is the intended final mark.
+- [ ] **Manual browser QA.** Check menu open/close, Escape, resize, theme toggle, active-section highlighting, typing loop, and reduced-motion rendering in a real browser.
+- [ ] **Commit Phase 3.** Not committed. Requires approval and a final verification run.
+
+### Notes
+
+- The mobile menu does not lock body scroll. It is a navigation list, not a modal.
+- The availability label "Open to opportunities" is a marked placeholder.
+- Only the GitHub URL is real; other social entries are empty and filtered out.
+- Placeholder sections exist so anchors and active-section tracking work. They are not Phase 4 content.
+
+---
+
+## Phase 4 — Main Portfolio Sections
+
+**Status: Not started.**
+
+### Data and structure
+
+- [ ] Add `data/projects.ts` with a typed project model. Use real data only.
+- [ ] Add `data/skills.ts` with grouped skill categories and optional icons.
+- [ ] Add shared types for projects, skills, experience, and education.
+- [ ] Replace `SectionPlaceholder` usage in `app/page.tsx` as sections are delivered.
+
+### About
+
+- [ ] Build the About section with a narrative column and a facts panel.
+- [ ] Include only confirmed personal details.
+- [ ] Mark any remaining placeholder clearly.
+
+### Skills
+
+- [ ] Build grouped skill categories with chips and icons.
+- [ ] Do not add proficiency bars or invented experience levels.
+
+### Projects
+
+- [ ] Build the bento project grid with responsive spans.
+- [ ] Add category filtering with keyboard support and announced result counts.
+- [ ] Add project cards with real titles, summaries, tech chips, and valid links only.
+- [ ] Add the project detail modal with focus trap, Escape, scroll lock, and focus restore.
+- [ ] Add the image lightbox with keyboard navigation and alt text.
+- [ ] Add an honest empty state while project data is missing.
+
+### Experience and education
+
+- [ ] Build the vertical timeline.
+- [ ] Separate education from work or organizational experience.
+- [ ] Use marked placeholders for missing entries.
+
+### Contact and footer
+
+- [ ] Build the contact section with valid links only.
+- [ ] Add a `mailto` fallback or a working form backend. Never ship a silent form.
+- [ ] Build the footer with navigation, valid socials, copyright, and optional back-to-top.
+- [ ] Remove the temporary placeholder components when all sections are delivered.
+
+### Quality gates
+
+- [ ] Responsive check at 320, 375, 768, 1024, and 1440 px.
+- [ ] Keyboard and focus review for filters, modal, and lightbox.
+- [ ] Run typecheck, lint, and build.
+- [ ] Runtime smoke test of all anchors and interactive sections.
+- [ ] Report changes and wait for approval.
+
+---
+
+## Phase 5 — Advanced Features
+
+**Status: Not started.**
+
+### Developer Terminal
+
+- [ ] Build the simulated terminal with an allowlisted command set.
+- [ ] Add command history and keyboard navigation.
+- [ ] Use `aria-live` for output and keep the input labelled.
+- [ ] Ensure no OS command execution and no fake system data.
+- [ ] Disable output animation under reduced motion.
+
+### Command Palette
+
+- [ ] Add `Ctrl/Cmd + K` and a visible trigger.
+- [ ] Implement search, keyboard navigation, Enter, Escape, and focus trap.
+- [ ] Include only real actions: navigation, theme toggle, GitHub, copy email (when available), download CV (when the file exists).
+- [ ] Add an empty state and result counts.
+- [ ] Follow the combobox/listbox ARIA pattern.
+
+### GitHub Activity
+
+- [ ] Add `app/api/github/route.ts` with server-side caching.
+- [ ] Support optional `GITHUB_TOKEN`; never expose it to the client.
+- [ ] Render public repository data only.
+- [ ] Do not display contribution graphs or counts without a valid source.
+- [ ] Add loading, error, and empty states with no fabricated fallback.
+
+### Optional effects
+
+- [ ] Add section reveal animations with Motion, respecting reduced motion.
+- [ ] Consider custom cursor and magnetic buttons only if they remain accessible; disable on touch and reduced motion.
+- [ ] Add an optional easter egg or Konami interaction; sound off by default.
+- [ ] Avoid excessive glow, neon, gradients, and glassmorphism.
+
+### Quality gates
+
+- [ ] Verify all new interactive features by keyboard.
+- [ ] Check performance impact of client components and animations.
+- [ ] Run typecheck, lint, and build.
+- [ ] Report changes and wait for approval.
+
+---
+
+## Phase 6 — Testing & Optimization
+
+**Status: Not started.**
+
+- [ ] Responsive audit across the full breakpoint matrix.
+- [ ] Accessibility audit: landmarks, headings, labels, focus order, contrast, target sizes.
+- [ ] Keyboard-only walkthrough of navigation, menu, filters, modal, lightbox, terminal, and command palette.
+- [ ] Reduced-motion walkthrough of every animated element.
+- [ ] Validate both themes after any color changes.
+- [ ] Review metadata: title templates, description, Open Graph, Twitter cards.
+- [ ] Add favicon and brand icons.
+- [ ] Add an OG image.
+- [ ] Add `sitemap.ts` and `robots.ts` with the production site URL.
+- [ ] Optimize images with `next/image`, explicit dimensions, and appropriate `sizes`.
+- [ ] Review client bundle size and remove unnecessary client components.
+- [ ] Run a Lighthouse or equivalent performance check.
+- [ ] Cross-browser check: Chromium, Firefox, WebKit where available.
+- [ ] Final `npm run typecheck`, `npm run lint`, `npm run build`.
+- [ ] Report results and wait for approval.
+
+---
+
+## Phase 7 — Final Review
+
+**Status: Not started.**
+
+- [ ] Review every section against `docs/DESIGN_SPEC.md`.
+- [ ] Verify all content is English and free of lorem ipsum.
+- [ ] Audit for invented projects, statistics, URLs, employers, or achievements.
+- [ ] Confirm every visible placeholder is clearly marked.
+- [ ] Confirm all social links resolve to real destinations.
+- [ ] Confirm the CV link appears only when the PDF exists.
+- [ ] Confirm no dead buttons, dead links, or decorative-only controls.
+- [ ] Review the final commit history and messages.
+- [ ] Update `AGENTS.md`, `DESIGN_SPEC.md`, and this roadmap to match the final state.
+- [ ] Document setup, environment variables, and deployment steps.
+- [ ] Prepare the final commit and deployment checklist.
+- [ ] Wait for final approval before deploying.
+
+---
+
+## Content and asset blockers
+
+These items gate final content. They do not block structural work, but must not be invented.
+
+### Contact
+
+- [ ] Email address
+- [ ] WhatsApp number in international format
+- [ ] LinkedIn URL
+- [ ] Instagram URL (optional)
+- [ ] Confirmed availability status
+- [ ] Specific city or location
+
+### Assets
+
+- [x] Brand logo — `public/images/brand/logo-ab.svg` and `logo-ab.png`
+- [ ] CV PDF at `public/documents/cv.pdf`
+- [ ] Profile photo (optional)
+- [ ] Favicon and app icons
+- [ ] OG image
+- [ ] Project screenshots
+
+### Content
+
+- [ ] Real project descriptions
+- [ ] Project categories
+- [ ] Tech stack per project
+- [ ] Repository URLs per project
+- [ ] Live demo URLs where applicable
+- [ ] Education history: institution, program, years
+- [ ] Internship or organizational experience
+- [ ] Final role list for the typing animation
+- [ ] Final hero and About copy
+- [ ] `GITHUB_TOKEN` (optional)
+
+Rule: when information is missing, ask or use a clearly marked placeholder. Never fill gaps with plausible-sounding fiction.
+
+---
+
+## Definition of done
+
+A phase is complete when all of the following are true:
+
+1. The approved scope is implemented.
+2. `npm run typecheck` passes.
+3. `npm run lint` passes with no errors.
+4. `npm run build` passes.
+5. A runtime smoke test is performed for user-facing changes.
+6. Accessibility and reduced-motion behavior are checked for new interactions.
+7. Documentation and this roadmap reflect the real state.
+8. Changed files, results, remaining issues, and a commit message are reported.
+9. Approval is received.
+10. The commit is created only when explicitly requested.
+
+---
+
+## Suggested commit sequence
+
+Do not commit without approval. When approved, a clean sequence is:
+
+```text
+docs: add project instructions, design spec, and roadmap
+feat: add floating navigation and hero section
+fix: prevent hero heading text wrapping
+```
+
+If Phase 3 revisions and the documentation are approved together, keep them as separate commits so the design decisions and the implementation remain reviewable.
