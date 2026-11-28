@@ -85,3 +85,23 @@ export type Project = {
   featured?: boolean;
   links?: readonly ProjectLink[];
 };
+
+export type EducationStatus = "In Progress" | "Completed";
+
+export type EducationEntry = {
+  id: string;
+  institution: string;
+  program?: string;
+  period: string;
+  status?: EducationStatus;
+};
+
+export type LearningAreaIcon = "web" | "mobile" | "desktop" | "projects";
+
+export type LearningArea = {
+  id: string;
+  title: string;
+  description: string;
+  icon: LearningAreaIcon;
+  projectIds?: readonly string[];
+};
