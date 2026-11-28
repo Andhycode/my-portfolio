@@ -28,7 +28,7 @@ Rules:
 | 1 — Project Audit & Planning | Completed | `docs/PROJECT_AUDIT.md` (local only, excluded from Git) |
 | 2 — Foundation | Completed and committed | Commit `ff764e4` — `chore: initialize portfolio foundation` |
 | 3 — Navigation & Hero | Completed and committed | Commit `63ea6f2` — `feat: add floating navigation and hero section` |
-| 4 — Main Portfolio Sections | **In progress** — Milestone 1 (About & Skills) implemented and verified; uncommitted | Verification results below |
+| 4 — Main Portfolio Sections | **In progress** — Milestones 1–2 completed and committed; Milestone 3 next | Verification results below |
 | 5 — Advanced Features | Not started | — |
 | 6 — Testing & Optimization | Not started | — |
 | 7 — Final Review | Not started | — |
@@ -38,11 +38,10 @@ Commits on `main`:
 - `ff764e4` — `chore: initialize portfolio foundation`
 - `71d11d3` — `docs: add project guidelines and development roadmap`
 - `63ea6f2` — `feat: add floating navigation and hero section`
+- `dd5193b` — `feat: implement About and Skills sections with corresponding data models`
+- `c6dfeaf` — `feat: add featured projects section with detail modal`
 
-Working tree at the time of writing (Milestone 1, uncommitted):
-
-- Modified: `app/page.tsx`, `data/sections.ts`, `types/index.ts`, `docs/PROJECT_ROADMAP.md`, `AGENTS.md`.
-- New: `components/sections/About.tsx`, `components/sections/Skills.tsx`, `data/about.ts`, `data/skills.ts`.
+Working tree is clean after the Milestone 2 feature commit. A follow-up docs commit records this roadmap state.
 
 ---
 
@@ -209,17 +208,24 @@ Manual browser QA for interactive behavior is carried into Phase 6; no headless 
 - The mobile menu does not lock body scroll. It is a navigation list, not a modal.
 - The availability label "Open to opportunities" is a marked placeholder.
 - All five social entries now carry values in `data/profile.ts`; `lib/social.ts` hides anything placeholder, scheme-less, or malformed.
-- Remaining placeholder sections exist so anchors and active-section tracking work. They are not Phase 4 content.
+- Remaining experience and contact placeholders exist so anchors and active-section tracking work. They are not Phase 4 content.
 
 ---
 
 ## Phase 4 — Main Portfolio Sections
 
-**Status: In progress — Milestone 1 (About & Skills) implemented and verified; uncommitted.**
+**Status: In progress — Milestones 1–2 completed and committed; Milestone 3 (Experience & Education) next.**
 
-Milestone 1 delivers only the About and Skills sections. Projects, experience/education, contact, footer, and the shared project/experience types remain open. Phase 4 is not complete.
+Milestone 1 (About & Skills) is committed as `dd5193b`. Milestone 2 (Featured Projects) is committed as `c6dfeaf`. Milestone 3 (Experience & Education) is next. Contact, footer, and the shared experience/education types remain open. Phase 4 is not complete.
 
-### Milestone 1 — About & Skills (implemented)
+### Milestone 1 — About & Skills (completed and committed)
+
+Commit:
+
+```text
+dd5193ba9bc621f36d9806732cdb0286d54417f0
+feat: implement About and Skills sections with corresponding data models
+```
 
 - [x] Add `data/skills.ts` with grouped skill categories.
 - [x] Add `data/about.ts` with the approved narrative and facts panel content.
@@ -249,31 +255,80 @@ Milestone 1 delivers only the About and Skills sections. Projects, experience/ed
 Notes:
 
 - `npm run …` scripts hang at startup in this environment, so the underlying binaries were invoked directly. The scripts remain the documented commands.
-- No headless browser was available, so responsive and theme behavior was reviewed in code and through SSR output, not automated visual tests.
-- `docs/DESIGN_SPEC.md` section 9 still describes About and Skills as placeholders. It was left unchanged per the milestone scope; the stale sentence should be updated when Phase 4 documentation is revised.
+- No headless browser was available during Milestone 1, so responsive and theme behavior was reviewed in code and through SSR output, not automated visual tests.
+- `docs/DESIGN_SPEC.md` section 9 still describes About, Skills, and Projects as placeholders. It was left unchanged per the milestone scope; the stale sentence should be updated when Phase 4 documentation is revised.
+
+### Milestone 2 — Featured Projects (completed and committed)
+
+Commit:
+
+```text
+c6dfeaf25c4667c2cbca70a04c49e37f3312ddef
+feat: add featured projects section with detail modal
+```
+
+- [x] Add `data/projects.ts` with the three approved projects and no invented fields.
+- [x] Add shared project types (`Project`, `ProjectStatus`, `ProjectLink`, `ProjectPreviewVariant`).
+- [x] Build the two-column grid: full-width featured row plus two equal secondary cards.
+- [x] Build CSS-based preview compositions; no screenshots or stock images were fabricated.
+- [x] Build project cards with status, description, tech chips, and a single dialog trigger.
+- [x] Add the project detail modal with title, description, status, tech stack, and links only when valid.
+- [x] Use a native modal dialog for focus trap, Escape, backdrop close, and focus restore.
+- [x] Lock background scroll while the modal is open.
+- [x] Skip category filters: three projects share no approved category taxonomy.
+- [x] Skip the image lightbox: no project screenshots exist.
+- [x] Run typecheck, lint, and production build.
+- [x] Runtime smoke test and headless Firefox visual check at desktop and mobile widths.
+
+### Milestone 2 verification
+
+| Check | Command | Result |
+|---|---|---|
+| Typecheck | `node_modules/.bin/tsc --noEmit` | Pass, exit 0 |
+| Lint | `node_modules/.bin/eslint` | Pass, exit 0 |
+| Build | `node_modules/.bin/next build` | Pass, exit 0; `/` and `/_not-found` prerendered |
+| Smoke test | `next start -p 3100` + `curl` | `/` 200, unknown route 404 |
+| Anchors | `grep` on rendered HTML | `home`, `about`, `skills`, `projects`, `experience`, `contact` all present |
+| Headings | `grep` on rendered HTML | `h1=1`, `h2=5`, `h3=7` |
+| Cards | `grep` on rendered HTML | 3 dialog triggers; no dialog in SSR |
+| Placeholders | `grep` on rendered HTML | “coming next” only for experience and contact |
+| Links | `grep` on rendered HTML | No empty `href`; no project links rendered |
+| Visual | Headless Firefox | Desktop 1440 px, tablet 768 px, and mobile 390 px; dark theme |
+
+Notes:
+
+- Layout: at `md` and above, Wedding Invitation spans both columns; Personal Portfolio and SIMLAB-RPL share the second row at equal width. Below `md`, all three cards stack.
+- The modal uses the native `<dialog>` element, which supplies focus trapping, Escape handling, and focus restoration. Static layout was checked in Firefox; an automated keyboard/backdrop interaction pass was not available.
+- No project screenshots or public repository/demo URLs exist. Previews are CSS compositions derived from the approved descriptions, and the modal states that no public link is available.
+- Filtering is intentionally omitted while there are three projects and no approved category taxonomy. The lightbox is deferred until real screenshots exist.
+- `docs/DESIGN_SPEC.md` sections 9–11 still describe Projects as a placeholder and the modal/lightbox as planned. They were left unchanged per scope.
+
+### Milestone 3 — Experience & Education (next)
+
+**Status: Next milestone — not started.**
+
+- [ ] Add approved education and experience data only; use marked placeholders where information is missing.
+- [ ] Add shared types for experience and education.
+- [ ] Build the vertical timeline with separate education and experience groups.
+- [ ] Replace the Experience placeholder in `app/page.tsx`.
+- [ ] Run typecheck, lint, production build, and a runtime smoke test.
 
 **Remaining Phase 4 work**
 
 ### Data and structure
 
-- [ ] Add `data/projects.ts` with a typed project model. Use real data only.
-- [ ] Add shared types for projects, experience, and education.
-- [ ] Replace the remaining `SectionPlaceholder` usage in `app/page.tsx` as sections are delivered.
+- [x] Add `data/projects.ts` with a typed project model. Use real data only.
+- [x] Add shared types for projects.
+- [ ] Replace the remaining `SectionPlaceholder` usage in `app/page.tsx` for experience and contact.
 
 ### Projects
 
-- [ ] Build the bento project grid with responsive spans.
-- [ ] Add category filtering with keyboard support and announced result counts.
-- [ ] Add project cards with real titles, summaries, tech chips, and valid links only.
-- [ ] Add the project detail modal with focus trap, Escape, scroll lock, and focus restore.
-- [ ] Add the image lightbox with keyboard navigation and alt text.
-- [ ] Add an honest empty state while project data is missing.
-
-### Experience and education
-
-- [ ] Build the vertical timeline.
-- [ ] Separate education from work or organizational experience.
-- [ ] Use marked placeholders for missing entries.
+- [x] Build the bento project grid with responsive spans.
+- [ ] Add category filtering with keyboard support and announced result counts. (Deferred: three projects, no approved categories.)
+- [x] Add project cards with real titles, summaries, tech chips, and valid links only.
+- [x] Add the project detail modal with focus trap, Escape, scroll lock, and focus restore.
+- [ ] Add the image lightbox with keyboard navigation and alt text. (Deferred: no real project screenshots.)
+- [ ] Add an honest empty state while project data is missing. (Not applicable while approved project data exists.)
 
 ### Contact and footer
 
@@ -284,11 +339,11 @@ Notes:
 
 ### Quality gates
 
-- [ ] Responsive check at 320, 375, 768, 1024, and 1440 px. (Milestone 1 reviewed in code only; browser check pending.)
-- [ ] Keyboard and focus review for filters, modal, and lightbox.
-- [ ] Run typecheck, lint, and build after each remaining milestone. (Milestone 1 passed.)
-- [ ] Runtime smoke test of all anchors and interactive sections. (Milestone 1 passed.)
-- [ ] Report changes and wait for approval.
+- [ ] Responsive check at 320, 375, 768, 1024, and 1440 px. (Headless Firefox checked 1440, 768, and 390 px; full matrix pending.)
+- [ ] Keyboard and focus review for filters, modal, and lightbox. (Modal uses a native dialog; interactive keyboard pass pending.)
+- [ ] Run typecheck, lint, and build after each remaining milestone. (Milestones 1–2 passed.)
+- [ ] Runtime smoke test of all anchors and interactive sections. (Milestones 1–2 passed.)
+- [ ] Report changes and wait for approval. (Milestones 1–2 reported; Milestone 3 awaits approval.)
 
 ---
 
