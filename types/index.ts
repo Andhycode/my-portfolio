@@ -63,3 +63,25 @@ export type SkillCategory = {
   note: string;
   skills: readonly string[];
 };
+
+export type ProjectStatus = "Completed" | "In Development";
+
+export type ProjectPreviewVariant = "invitation" | "portfolio" | "inventory";
+
+export type ProjectLink = {
+  label: string;
+  href: string;
+  kind: "repository" | "demo";
+};
+
+export type Project = {
+  id: string;
+  index: string;
+  title: string;
+  description: string;
+  status: ProjectStatus;
+  technologies: readonly string[];
+  preview: ProjectPreviewVariant;
+  featured?: boolean;
+  links?: readonly ProjectLink[];
+};

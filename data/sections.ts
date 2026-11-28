@@ -2,14 +2,6 @@ import type { SectionPlaceholderContent } from "@/types";
 
 export const SECTION_PLACEHOLDERS = [
   {
-    id: "projects",
-    index: "04",
-    eyebrow: "Featured projects",
-    title: "Things I have built.",
-    description:
-      "Selected projects with filtering, detail modal, and image lightbox.",
-  },
-  {
     id: "experience",
     index: "05",
     eyebrow: "Experience & education",
