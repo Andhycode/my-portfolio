@@ -42,3 +42,24 @@ export type SectionPlaceholderContent = {
   title: string;
   description: string;
 };
+
+export type AboutFact = {
+  label: string;
+  value: string;
+  isPlaceholder?: boolean;
+};
+
+export type AboutContent = {
+  eyebrow: string;
+  title: string;
+  narrative: string;
+  focus: readonly string[];
+  facts: readonly AboutFact[];
+};
+
+export type SkillCategory = {
+  id: string;
+  label: string;
+  note: string;
+  skills: readonly string[];
+};

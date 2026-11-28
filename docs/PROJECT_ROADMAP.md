@@ -27,17 +27,22 @@ Rules:
 |---|---|---|
 | 1 — Project Audit & Planning | Completed | `docs/PROJECT_AUDIT.md` (local only, excluded from Git) |
 | 2 — Foundation | Completed and committed | Commit `ff764e4` — `chore: initialize portfolio foundation` |
-| 3 — Navigation & Hero | Implemented and verified; **not committed**; revisions open | Working tree changes; verification results below |
-| 4 — Main Portfolio Sections | Not started | — |
+| 3 — Navigation & Hero | Completed and committed | Commit `63ea6f2` — `feat: add floating navigation and hero section` |
+| 4 — Main Portfolio Sections | **In progress** — Milestone 1 (About & Skills) implemented and verified; uncommitted | Verification results below |
 | 5 — Advanced Features | Not started | — |
 | 6 — Testing & Optimization | Not started | — |
 | 7 — Final Review | Not started | — |
 
-Working tree at the time of writing:
+Commits on `main`:
 
-- Modified: `app/globals.css`, `app/layout.tsx`, `app/page.tsx`.
-- New: `components/navigation/`, `components/sections/`, `components/ui/IconButton.tsx`, `data/`, `hooks/`, `types/`, `public/images/brand/`.
-- Documentation was committed as `71d11d3` (`docs: add project guidelines and development roadmap`); the status updates from this refinement remain uncommitted.
+- `ff764e4` — `chore: initialize portfolio foundation`
+- `71d11d3` — `docs: add project guidelines and development roadmap`
+- `63ea6f2` — `feat: add floating navigation and hero section`
+
+Working tree at the time of writing (Milestone 1, uncommitted):
+
+- Modified: `app/page.tsx`, `data/sections.ts`, `types/index.ts`, `docs/PROJECT_ROADMAP.md`, `AGENTS.md`.
+- New: `components/sections/About.tsx`, `components/sections/Skills.tsx`, `data/about.ts`, `data/skills.ts`.
 
 ---
 
@@ -113,7 +118,14 @@ Notes:
 
 ## Phase 3 — Navigation & Hero
 
-**Status: Implemented and verified; not committed; final revisions open.**
+**Status: Completed and committed.**
+
+Commit:
+
+```text
+63ea6f2ec0c7ee16ae287a87e2302cace95df59c
+feat: add floating navigation and hero section
+```
 
 ### Implemented
 
@@ -180,48 +192,73 @@ The Phase 3 refinements (no-wrap typography, social validation, logo integration
 Limitations:
 
 - No headless browser was available in the environment, so click, hover, and animation behavior was reviewed in code and through SSR output, not automated browser tests.
-- Re-run all checks after the pending revisions below, before committing.
 
-### Pending revisions
+### Refinements resolved
 
 - [x] **No text wrapping in the hero.** The heading uses a container-relative `clamp(1.75rem, 10cqw, 3.5rem)` scale with `whitespace-nowrap`, sized from measured Geist SemiBold metrics so the longest role fits from 320 px upward.
 - [x] **Responsive typography audit.** Checked against measured font metrics, the compiled CSS, and SSR output at the supported breakpoints. A real-browser pass remains part of manual QA.
 - [x] **HeroVisual motion polish.** The three floating cards have staggered 7.5–9 s floats, low-opacity malachite sweeps on 11–13 s cycles, and hover-capable pointer states that pause the float and scale to 1.05. All motion is disabled under reduced motion.
 - [x] **Logo integration.** The navbar renders `logo-ab.png` through `next/image` with a static import, so a missing asset fails the build instead of shipping a broken image.
 - [x] **Social link validation.** `lib/social.ts` skips placeholder entries and rejects malformed or non-absolute URLs; the LinkedIn value now includes its scheme.
-- [ ] **Manual browser QA.** Check menu open/close, Escape, resize, theme toggle, active-section highlighting, typing loop, and reduced-motion rendering in a real browser.
-- [ ] **Commit Phase 3.** Not committed. Requires approval and a final verification run.
+- [x] **Commit Phase 3.** Committed as `63ea6f2` (`feat: add floating navigation and hero section`).
+
+Manual browser QA for interactive behavior is carried into Phase 6; no headless browser was available during Phase 3.
 
 ### Notes
 
 - The mobile menu does not lock body scroll. It is a navigation list, not a modal.
 - The availability label "Open to opportunities" is a marked placeholder.
 - All five social entries now carry values in `data/profile.ts`; `lib/social.ts` hides anything placeholder, scheme-less, or malformed.
-- Placeholder sections exist so anchors and active-section tracking work. They are not Phase 4 content.
+- Remaining placeholder sections exist so anchors and active-section tracking work. They are not Phase 4 content.
 
 ---
 
 ## Phase 4 — Main Portfolio Sections
 
-**Status: Not started.**
+**Status: In progress — Milestone 1 (About & Skills) implemented and verified; uncommitted.**
+
+Milestone 1 delivers only the About and Skills sections. Projects, experience/education, contact, footer, and the shared project/experience types remain open. Phase 4 is not complete.
+
+### Milestone 1 — About & Skills (implemented)
+
+- [x] Add `data/skills.ts` with grouped skill categories.
+- [x] Add `data/about.ts` with the approved narrative and facts panel content.
+- [x] Add shared types for About and Skills content (`AboutContent`, `AboutFact`, `SkillCategory`).
+- [x] Replace the About and Skills `SectionPlaceholder` entries in `app/page.tsx`.
+- [x] Build the About section with a narrative column and a facts panel.
+- [x] Include only confirmed personal details; reuse `PROFILE.location` and `PROFILE.availability`.
+- [x] Keep the availability placeholder visibly marked with `*`.
+- [x] Build grouped skill categories with chips and technology icons.
+- [x] Do not add proficiency bars or invented experience levels.
+- [x] Run typecheck, lint, and production build.
+- [x] Runtime smoke test of the new sections, anchors, headings, and content.
+
+### Milestone 1 verification
+
+| Check | Command | Result |
+|---|---|---|
+| Typecheck | `node_modules/.bin/tsc --noEmit` | Pass, exit 0 |
+| Lint | `node_modules/.bin/eslint` | Pass, exit 0 |
+| Build | `node_modules/.bin/next build` | Pass, exit 0; `/` and `/_not-found` prerendered |
+| Smoke test | `next start -p 3100` + `curl` | `/` 200, unknown route 404 |
+| Anchors | `grep` on rendered HTML | `home`, `about`, `skills`, `projects`, `experience`, `contact` all present |
+| Headings | `grep` on rendered HTML | `h1=1`, `h2=5`, `h3=4` |
+| Placeholders | `grep` on rendered HTML | “coming next” only for projects, experience, contact |
+| Links | `grep` on rendered HTML | No empty `href` |
+
+Notes:
+
+- `npm run …` scripts hang at startup in this environment, so the underlying binaries were invoked directly. The scripts remain the documented commands.
+- No headless browser was available, so responsive and theme behavior was reviewed in code and through SSR output, not automated visual tests.
+- `docs/DESIGN_SPEC.md` section 9 still describes About and Skills as placeholders. It was left unchanged per the milestone scope; the stale sentence should be updated when Phase 4 documentation is revised.
+
+**Remaining Phase 4 work**
 
 ### Data and structure
 
 - [ ] Add `data/projects.ts` with a typed project model. Use real data only.
-- [ ] Add `data/skills.ts` with grouped skill categories and optional icons.
-- [ ] Add shared types for projects, skills, experience, and education.
-- [ ] Replace `SectionPlaceholder` usage in `app/page.tsx` as sections are delivered.
-
-### About
-
-- [ ] Build the About section with a narrative column and a facts panel.
-- [ ] Include only confirmed personal details.
-- [ ] Mark any remaining placeholder clearly.
-
-### Skills
-
-- [ ] Build grouped skill categories with chips and icons.
-- [ ] Do not add proficiency bars or invented experience levels.
+- [ ] Add shared types for projects, experience, and education.
+- [ ] Replace the remaining `SectionPlaceholder` usage in `app/page.tsx` as sections are delivered.
 
 ### Projects
 
@@ -247,10 +284,10 @@ Limitations:
 
 ### Quality gates
 
-- [ ] Responsive check at 320, 375, 768, 1024, and 1440 px.
+- [ ] Responsive check at 320, 375, 768, 1024, and 1440 px. (Milestone 1 reviewed in code only; browser check pending.)
 - [ ] Keyboard and focus review for filters, modal, and lightbox.
-- [ ] Run typecheck, lint, and build.
-- [ ] Runtime smoke test of all anchors and interactive sections.
+- [ ] Run typecheck, lint, and build after each remaining milestone. (Milestone 1 passed.)
+- [ ] Runtime smoke test of all anchors and interactive sections. (Milestone 1 passed.)
 - [ ] Report changes and wait for approval.
 
 ---
@@ -396,14 +433,14 @@ A phase is complete when all of the following are true:
 
 ---
 
-## Suggested commit sequence
+## Commit history
 
-Do not commit without approval. When approved, a clean sequence is:
+Completed commits on `main`:
 
 ```text
-docs: add project instructions, design spec, and roadmap
-feat: add floating navigation and hero section
-fix: refine hero typography, social links, and brand mark
+ff764e4 chore: initialize portfolio foundation
+71d11d3 docs: add project instructions, design spec, and roadmap
+63ea6f2 feat: add floating navigation and hero section
 ```
 
-If Phase 3 revisions and the documentation are approved together, keep them as separate commits so the design decisions and the implementation remain reviewable.
+Do not commit or push without approval. Keep one phase per commit when continuing with Phase 4.

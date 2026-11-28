@@ -10,12 +10,7 @@ Read this file, `docs/DESIGN_SPEC.md`, and `docs/PROJECT_ROADMAP.md` before maki
 
 A personal portfolio for **Andhika Bayuputra**, a fullstack developer. The site is a single-page portfolio built with the Next.js App Router, with a floating navigation bar, a split hero, and content sections for About, Skills, Projects, Experience, and Contact.
 
-Current state:
-
-- Phase 1 (audit and planning) and Phase 2 (foundation) are complete.
-- Phase 3 is implemented and verified but **not committed**.
-- Remaining Phase 3 items: manual browser QA and the commit itself.
-- Phase 4 and later phases have not started.
+**Status of work:** `docs/PROJECT_ROADMAP.md` is the single source of truth for phase status, the active phase, and open items. Read it at the start of every task; do not duplicate progress status in this file.
 
 The site is English-only. There is no language switcher. Dark mode is the default. The visual direction is **Modern Tech × Retro Tech**.
 
