@@ -72,10 +72,10 @@ export function About() {
                     {fact.isPlaceholder ? (
                       <span
                         className="ml-1 text-accent"
-                        aria-label="Placeholder status"
-                        title="Placeholder status — update in data/about.ts"
+                        title="Placeholder value — not yet confirmed"
                       >
-                        *
+                        <span aria-hidden="true">*</span>
+                        <span className="sr-only"> (placeholder)</span>
                       </span>
                     ) : null}
                   </dd>

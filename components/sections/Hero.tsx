@@ -105,7 +105,11 @@ export function Hero() {
                       href={social.href}
                       target={isExternal ? "_blank" : undefined}
                       rel={isExternal ? "noopener noreferrer" : undefined}
-                      aria-label={social.label}
+                      aria-label={
+                        isExternal
+                          ? `${social.label} (opens in a new tab)`
+                          : social.label
+                      }
                       title={social.label}
                       className="inline-flex size-9 items-center justify-center rounded-full border border-border bg-surface/60 text-muted transition-colors hover:border-primary/50 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     >
@@ -123,7 +127,7 @@ export function Hero() {
 
       <a
         href="#about"
-        className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 items-center gap-2 rounded-full border border-border bg-background/70 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-muted backdrop-blur transition-colors hover:text-primary lg:flex"
+        className="absolute bottom-6 left-1/2 hidden min-h-9 -translate-x-1/2 items-center gap-2 rounded-full border border-border bg-background/70 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-muted backdrop-blur transition-colors hover:text-primary lg:flex"
       >
         Scroll to explore
         <ArrowDown className="size-3" aria-hidden="true" />

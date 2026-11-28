@@ -191,7 +191,7 @@
     animation: project-backdrop-in 180ms ease-out;
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .hero-float-card:hover .hero-float {
       animation-play-state: paused;
     }

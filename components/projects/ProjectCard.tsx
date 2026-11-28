@@ -22,7 +22,7 @@ export function ProjectCard({
     <article
       aria-labelledby={titleId}
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-surface/40 transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-1 hover:border-primary/50 hover:shadow-xl hover:shadow-black/5 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/60 focus-within:ring-offset-2 focus-within:ring-offset-background motion-reduce:transition-none motion-reduce:hover:translate-y-0",
+        "group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-surface/40 transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-1 hover:border-primary/50 hover:shadow-xl hover:shadow-black/5 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2 focus-within:ring-offset-background motion-reduce:transition-none motion-reduce:hover:translate-y-0",
         className,
       )}
     >

@@ -36,7 +36,9 @@ export function ContactDetails({
                 target={isEmail ? undefined : "_blank"}
                 rel={isEmail ? undefined : "noopener noreferrer"}
                 aria-label={
-                  isEmail ? undefined : `${detail.label} (opens in a new tab)`
+                  isEmail
+                    ? undefined
+                    : `${detail.label}, ${value} (opens in a new tab)`
                 }
                 className="group flex items-center gap-3 rounded-2xl border border-border bg-surface/40 p-4 transition-colors duration-150 hover:border-primary/40 hover:bg-surface/70"
               >

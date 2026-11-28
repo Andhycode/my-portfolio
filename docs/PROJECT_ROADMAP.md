@@ -28,7 +28,7 @@ Rules:
 | 1 — Project Audit & Planning | Completed | `docs/PROJECT_AUDIT.md` (local only, excluded from Git) |
 | 2 — Foundation | Completed and committed | Commit `ff764e4` — `chore: initialize portfolio foundation` |
 | 3 — Navigation & Hero | Completed and committed | Commit `63ea6f2` — `feat: add floating navigation and hero section` |
-| 4 — Main Portfolio Sections | **In progress** — Milestones 1–4 implemented and committed; final QA and review pending | Verification results below |
+| 4 — Main Portfolio Sections | Completed and committed | Commit: current `HEAD`; final QA evidence below |
 | 5 — Advanced Features | Not started | — |
 | 6 — Testing & Optimization | Not started | — |
 | 7 — Final Review | Not started | — |
@@ -41,9 +41,10 @@ Commits on `main`:
 - `dd5193b` — `feat: implement About and Skills sections with corresponding data models`
 - `c6dfeaf` — `feat: add featured projects section with detail modal`
 - `1b531ab` — `feat: add experience and education sections`
-- `HEAD` — `feat: implement contact section and footer`
+- `f5c2b039116cd0ad002858b0a6318b4ca6fea994` — `feat: implement contact section and footer`
+- `HEAD` — `fix: resolve phase 4 QA findings and close phase`
 
-Working tree is clean after the Milestone 4 feature commit. Final QA and review remain open below.
+Working tree is clean after the Phase 4 closure commit.
 
 ---
 
@@ -216,9 +217,9 @@ Manual browser QA for interactive behavior is carried into Phase 6; no headless 
 
 ## Phase 4 — Main Portfolio Sections
 
-**Status: In progress — Milestones 1–4 implemented and committed; final QA and review pending.**
+**Status: Completed and committed.**
 
-Milestone 1 (About & Skills) is committed as `dd5193b`. Milestone 2 (Featured Projects) is committed as `c6dfeaf`. Milestone 3 (Experience & Education) is committed as `1b531ab`. Milestone 4 is committed as current `HEAD` with `feat: implement contact section and footer`. Contact follows the written safi.dev layout reference with email and WhatsApp cards plus a GitHub/LinkedIn/Instagram row. The Footer is a quiet technical end-cap, and the user's manual footer edits were preserved exactly as intentional work. `docs/DESIGN_SPEC.md` sections 9 and 9.5 were updated for Contact; section 9.6 still describes the pre-manual footer direction and is tracked for final review. Phase 4 remains open pending final review and is not complete.
+Milestone 1 (About & Skills) is committed as `dd5193b`. Milestone 2 (Featured Projects) is committed as `c6dfeaf`. Milestone 3 (Experience & Education) is committed as `1b531ab`. Milestone 4 is committed as `f5c2b03` with `feat: implement contact section and footer`. Contact follows the written safi.dev layout reference with email and WhatsApp cards plus a GitHub/LinkedIn/Instagram row. The Footer is a quiet technical end-cap, and the user's manual footer edits were preserved exactly as intentional work. Final QA covered all six sections at 320/375/768/1024/1440 px in both themes, plus modal, menu, form, and reduced-motion behavior. `docs/DESIGN_SPEC.md` now reflects the implemented Projects state, the preserved Footer, and the documented deferrals.
 
 ### Milestone 1 — About & Skills (completed and committed)
 
@@ -258,7 +259,7 @@ Notes:
 
 - `npm run …` scripts hang at startup in this environment, so the underlying binaries were invoked directly. The scripts remain the documented commands.
 - No headless browser was available during Milestone 1, so responsive and theme behavior was reviewed in code and through SSR output, not automated visual tests.
-- `docs/DESIGN_SPEC.md` section 9 still describes About, Skills, and Projects as placeholders. It was left unchanged per the milestone scope; the stale sentence should be updated when Phase 4 documentation is revised.
+- `docs/DESIGN_SPEC.md` section 9 was left unchanged per the milestone scope; the stale placeholder description was reconciled during Phase 4 final QA.
 
 ### Milestone 2 — Featured Projects (completed and committed)
 
@@ -343,16 +344,16 @@ Notes:
 
 - No formal employment section was added because no employment history was approved. The section note says explicitly that no professional employment history is listed.
 - Related project labels come from `PROJECTS`, so no project titles or statuses are duplicated in the Experience data.
-- Static screenshots were generated but could not be visually inspected in this session because image input was unavailable. Light theme was not separately screenshotted; both themes use the same shared tokens.
+- Static screenshots from this milestone could not be visually inspected in that session, and light theme was not captured there. Both themes were later exercised in the Phase 4 final QA pass.
 
 ### Milestone 4 — Contact & Footer (committed)
 
-**Status: Implemented, verified, and committed; manual Footer changes preserved exactly. Phase 4 remains in progress pending final review.**
+**Status: Implemented, verified, committed, and included in the completed Phase 4. Manual Footer changes preserved exactly.**
 
 Commit:
 
 ```text
-HEAD
+f5c2b039116cd0ad002858b0a6318b4ca6fea994
 feat: implement contact section and footer
 ```
 
@@ -389,14 +390,31 @@ feat: implement contact section and footer
 
 Notes:
 
-- Typecheck, lint, build, and the HTTP smoke test were re-run against the committed tree, including the manual Footer edits.
-- The Footer was manually edited after the initial implementation. It was not modified, reformatted, or replaced during this commit; the committed file is the user's current version. The “Bandung” copy was preserved as intentional user work and has not been independently verified, so the location blocker remains open.
-- The safi.dev screenshot was not attached or available in the workspace, so the written layout description was used. Static screenshots were generated but could not be visually inspected because this model does not accept image input.
-- Light theme was not visually captured; both themes use the same existing tokens, which were reviewed in code. This remains a QA limitation.
-- No browser automation was available, so live validation focus behavior and the default-mail-app handoff were not exercised. The pure validation/mailto logic is implemented in `lib/contact.ts` and type-checked.
+- Typecheck, lint, build, and the HTTP smoke test were re-run against the final fixed tree, including the manual Footer edits.
+- The Footer was manually edited after the initial implementation. It was not modified, reformatted, or replaced at any point; its SHA-256 remained `f66eb37e1c52e99c495d89ae2f214fc00cb3beb96ae5c7a3cec132af517ffbdb`. The “Bandung” copy was preserved as intentional user work and has not been independently verified, so the location blocker remains open.
+- The safi.dev screenshot was not attached or available in the workspace, so the written layout description was used. Full-page screenshots were generated at all five widths in both themes during final QA, but this environment cannot render image input to the model, so visual review relied on DOM geometry, computed styles, and code review rather than direct image inspection.
+- Light theme was exercised in the browser after the final fixes; computed contrast for status badges, validation errors, and placeholders is recorded below.
+- Browser QA covered validation and focus behavior. The external mail-app handoff was not launched; `lib/contact.ts` remains the source of truth for the encoded `mailto:` URL.
 - `SectionHeading` gained one opt-in prop (`eyebrowRule`) with no default visual change to other sections; this was the only shared primitive edit.
 
-**Remaining Phase 4 work**
+### Final QA (Phase 4 closure)
+
+Headless Firefox 161 over WebDriver BiDi against the production build at `next start -p 3100`.
+
+| Check | Result |
+|---|---|
+| Responsive matrix at 320, 375, 768, 1024, 1440 px | No document/body horizontal overflow at any width (`scrollWidth === innerWidth`) in either theme. No broken anchors, broken images, or page console errors. Decorative blurred washes and the hero sweep extend past the viewport but are clipped by parents and do not create scrolling. |
+| Theme toggle | Dark → light and light → dark both applied and persisted in `localStorage`. Ten full-page captures (five widths × two themes) were generated; image input is unavailable to the model, so visuals were assessed through the DOM and computed styles. |
+| Project modal | Native dialog opens with `aria-modal="true"`, initial focus on the close button, and background scroll locked. Close-button, backdrop, and `close`-event paths all close the dialog and restore body overflow; focus returns to the triggering card button when the trigger was focused. Firefox's BiDi endpoint does not expose key input, so native Escape was not synthesized; the same `close` event path was exercised directly. |
+| Mobile menu | At 375 px, the menu opens with `aria-expanded="true"` and `aria-controls="mobile-navigation"`; Escape closes it, removes `aria-controls`, and returns focus to the trigger. Resizing to 1024 px while focused inside the menu closes it and moves focus to the desktop Home link. |
+| Contact form | Empty submit shows four `role="alert"` errors, sets `aria-invalid` on all four fields, and focuses the first invalid field. An invalid email shows only the email-format error and focuses the email field. A valid submit clears errors and shows no fake success message. |
+| Reduced motion | With `ui.prefersReducedMotion=1`, `matchMedia('(prefers-reduced-motion: reduce)')` is true; hero float, sweep, and caret animations report `animation-name: none`; `scroll-behavior` is `auto`; the hover scale rule is gated behind `prefers-reduced-motion: no-preference`. |
+| Light-theme contrast | Rendered status badge text: 12.64:1. Validation error text: 14.71:1. Input placeholder: 4.63:1. All meet AA for normal text. |
+| Touch targets | Experience project links, mobile brand link, and desktop scroll cue are at least 36 px tall/wide. Project card title buttons are 28–32 px boxes, but a full-card `::after` overlay makes the entire card the hit area. |
+| Footer preservation | `sha256sum` unchanged at `f66eb37e1c52e99c495d89ae2f214fc00cb3beb96ae5c7a3cec132af517ffbdb` before and after final QA. |
+| Verification | `tsc --noEmit`, `eslint`, and `next build` passed; `/` returned HTTP 200; page console log count was 0. |
+
+**Phase 4 scope status**
 
 ### Data and structure
 
@@ -410,7 +428,7 @@ Notes:
 - [x] Build the bento project grid with responsive spans.
 - [ ] Add category filtering with keyboard support and announced result counts. (Deferred: three projects, no approved categories.)
 - [x] Add project cards with real titles, summaries, tech chips, and valid links only.
-- [x] Add the project detail modal with focus trap, Escape, scroll lock, and focus restore.
+- [x] Add the project detail modal with focus trap, close-event handling, scroll lock, and focus restore.
 - [ ] Add the image lightbox with keyboard navigation and alt text. (Deferred: no real project screenshots.)
 - [ ] Add an honest empty state while project data is missing. (Not applicable while approved project data exists.)
 
@@ -423,14 +441,14 @@ Notes:
 
 ### Quality gates
 
-- [ ] Responsive check at 320, 375, 768, 1024, and 1440 px. (Headless Firefox generated screenshots at 1440, 768, and 390 px across Milestones 2–4; full matrix pending.)
-- [ ] Keyboard and focus review for filters, modal, and lightbox. (Modal uses a native dialog; interactive keyboard pass pending.)
-- [ ] Run typecheck, lint, and build after each remaining milestone. (Milestones 1–4 passed.)
-- [ ] Runtime smoke test of all anchors and interactive sections. (Milestones 1–4 passed.)
+- [x] Responsive check at 320, 375, 768, 1024, and 1440 px in both themes. (Final QA above.)
+- [x] Keyboard and focus review for the modal and mobile menu. Filters and lightbox are deferred, so they add no controls to test.
+- [x] Run typecheck, lint, and build after the final fixes. (All passed.)
+- [x] Runtime smoke test of all anchors and interactive sections. (Final QA above.)
 - [x] Report changes and commit Milestone 4 after approval.
-- [ ] Phase 4 final review before marking the phase complete.
-- [ ] Visual QA of the light theme when theme-controlled browser automation is available.
-- [ ] Interactive QA for form validation, focus handling, and the `mailto:` handoff when browser automation is available.
+- [x] Phase 4 final review before marking the phase complete.
+- [x] Visual QA of the light theme through browser-driven metrics and computed styles. (Screenshots generated but not directly viewable by this model.)
+- [x] Interactive QA for form validation and focus handling; `mailto:` construction reviewed in `lib/contact.ts` (external mail app not launched).
 
 ---
 
@@ -543,12 +561,12 @@ These items gate final content. They do not block structural work, but must not 
 
 ### Content
 
-- [ ] Real project descriptions
-- [ ] Project categories
-- [ ] Tech stack per project
-- [ ] Repository URLs per project
+- [x] Real project descriptions — approved descriptions in `data/projects.ts`
+- [ ] Project categories — no approved taxonomy; filtering deferred
+- [x] Tech stack per project — approved tech chips in `data/projects.ts`
+- [ ] Repository URLs per project — no public URLs supplied; no links are generated
 - [ ] Live demo URLs where applicable
-- [ ] Education history: institution, program, years
+- [x] Education history — three approved entries in `data/experience.ts`
 - [ ] Internship or organizational experience
 - [ ] Final role list for the typing animation
 - [ ] Final hero and About copy
@@ -583,6 +601,11 @@ Completed commits on `main`:
 ff764e4 chore: initialize portfolio foundation
 71d11d3 docs: add project instructions, design spec, and roadmap
 63ea6f2 feat: add floating navigation and hero section
+dd5193b feat: implement About and Skills sections with corresponding data models
+c6dfeaf feat: add featured projects section with detail modal
+1b531ab feat: add experience and education sections
+f5c2b03 feat: implement contact section and footer
+HEAD     fix: resolve phase 4 QA findings and close phase
 ```
 
-Do not commit or push without approval. Keep one phase per commit when continuing with Phase 4.
+Do not commit or push without explicit approval. Phase 4 is complete; the next approved phase must be started only after the closure commit is reviewed.

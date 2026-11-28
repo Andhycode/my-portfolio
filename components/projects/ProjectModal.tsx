@@ -28,6 +28,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
     }
 
     const previousOverflow = document.body.style.overflow;
+    const previouslyFocused = document.activeElement;
     const handleClose = () => onClose();
 
     document.body.style.overflow = "hidden";
@@ -43,6 +44,13 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
 
       if (dialog.open) {
         dialog.close();
+      }
+
+      if (
+        previouslyFocused instanceof HTMLElement &&
+        document.contains(previouslyFocused)
+      ) {
+        previouslyFocused.focus();
       }
     };
   }, [onClose]);

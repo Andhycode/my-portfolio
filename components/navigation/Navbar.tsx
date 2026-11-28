@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Menu, X } from "lucide-react";
@@ -15,6 +15,17 @@ export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const activeSection = useActiveSection(SECTION_IDS);
   const reduceMotion = useReducedMotion();
+  const menuButtonWrapRef = useRef<HTMLDivElement>(null);
+
+  const focusMenuButton = useCallback(() => {
+    menuButtonWrapRef.current?.querySelector("button")?.focus();
+  }, []);
+
+  const focusDesktopNav = useCallback(() => {
+    document
+      .querySelector<HTMLAnchorElement>('nav[aria-label="Primary"] a[href="#home"]')
+      ?.focus();
+  }, []);
 
   useEffect(() => {
     if (!isOpen) {
@@ -24,13 +35,22 @@ export function Navbar() {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setIsOpen(false);
+        focusMenuButton();
       }
     };
 
     const mediaQuery = window.matchMedia("(min-width: 768px)");
     const onMediaChange = () => {
       if (mediaQuery.matches) {
+        const focusWasInMenu = Boolean(
+          document.getElementById("mobile-navigation")?.contains(document.activeElement),
+        );
+
         setIsOpen(false);
+
+        if (focusWasInMenu) {
+          focusDesktopNav();
+        }
       }
     };
 
@@ -41,7 +61,7 @@ export function Navbar() {
       window.removeEventListener("keydown", onKeyDown);
       mediaQuery.removeEventListener("change", onMediaChange);
     };
-  }, [isOpen]);
+  }, [isOpen, focusMenuButton, focusDesktopNav]);
 
   const closeMenu = () => setIsOpen(false);
 
@@ -55,7 +75,7 @@ export function Navbar() {
           href="#home"
           onClick={closeMenu}
           aria-label="Andhika Bayuputra — home"
-          className="group flex items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="group flex min-h-9 min-w-9 items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           <Image
             src={logo}
@@ -94,36 +114,37 @@ export function Navbar() {
 
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          <IconButton
-            label={isOpen ? "Close navigation menu" : "Open navigation menu"}
-            aria-expanded={isOpen}
-            aria-controls="mobile-navigation"
-            onClick={() => setIsOpen((open) => !open)}
-            className="md:hidden"
-          >
-            <AnimatePresence initial={false} mode="wait">
-              <motion.span
-                key={isOpen ? "close" : "open"}
-                initial={
-                  reduceMotion ? false : { opacity: 0, rotate: -90 }
-                }
-                animate={{ opacity: 1, rotate: 0 }}
-                exit={
-                  reduceMotion
-                    ? { opacity: 0 }
-                    : { opacity: 0, rotate: 90 }
-                }
-                transition={{ duration: reduceMotion ? 0 : 0.15 }}
-                className="flex items-center justify-center"
-              >
-                {isOpen ? (
-                  <X className="size-4" aria-hidden />
-                ) : (
-                  <Menu className="size-4" aria-hidden />
-                )}
-              </motion.span>
-            </AnimatePresence>
-          </IconButton>
+          <div ref={menuButtonWrapRef} className="md:hidden">
+            <IconButton
+              label={isOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={isOpen}
+              aria-controls={isOpen ? "mobile-navigation" : undefined}
+              onClick={() => setIsOpen((open) => !open)}
+            >
+              <AnimatePresence initial={false} mode="wait">
+                <motion.span
+                  key={isOpen ? "close" : "open"}
+                  initial={
+                    reduceMotion ? false : { opacity: 0, rotate: -90 }
+                  }
+                  animate={{ opacity: 1, rotate: 0 }}
+                  exit={
+                    reduceMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, rotate: 90 }
+                  }
+                  transition={{ duration: reduceMotion ? 0 : 0.15 }}
+                  className="flex items-center justify-center"
+                >
+                  {isOpen ? (
+                    <X className="size-4" aria-hidden />
+                  ) : (
+                    <Menu className="size-4" aria-hidden />
+                  )}
+                </motion.span>
+              </AnimatePresence>
+            </IconButton>
+          </div>
         </div>
       </nav>
 

@@ -164,7 +164,7 @@ export function Experience() {
                           <li key={project.id}>
                             <a
                               href="#projects"
-                              className="inline-flex rounded-md border border-border/80 bg-background/60 px-2 py-1 font-mono text-[10px] text-muted transition-colors duration-150 hover:border-primary/40 hover:text-foreground"
+                              className="inline-flex min-h-9 items-center rounded-md border border-border/80 bg-background/60 px-2.5 py-1 font-mono text-[10px] text-muted transition-colors duration-150 hover:border-primary/40 hover:text-foreground"
                             >
                               {project.title}
                             </a>

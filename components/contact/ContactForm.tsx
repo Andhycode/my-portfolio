@@ -21,8 +21,8 @@ type ContactFormProps = {
 const TEXTAREA_ROWS = 6;
 
 const controlClasses =
-  "mt-2 w-full rounded-xl border border-border bg-background/70 px-4 py-3 text-sm leading-6 text-foreground transition-[border-color,box-shadow] duration-150 placeholder:text-muted/70 hover:border-primary/40 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25 motion-reduce:transition-none";
-const errorClasses = "border-accent focus:border-accent focus:ring-accent/25";
+  "mt-2 w-full rounded-xl border border-border bg-background/70 px-4 py-3 text-sm leading-6 text-foreground transition-[border-color,box-shadow] duration-150 placeholder:text-muted hover:border-primary/40 focus:border-primary motion-reduce:transition-none";
+const errorClasses = "border-accent focus:border-accent";
 const spanClasses = {
   half: "sm:col-span-1",
   full: "sm:col-span-2",
@@ -149,7 +149,7 @@ export function ContactForm({ mailtoHref }: ContactFormProps) {
                   <p
                     id={errorId}
                     role="alert"
-                    className="mt-2 text-xs text-accent"
+                    className="mt-2 text-xs font-medium text-foreground"
                   >
                     {error}
                   </p>

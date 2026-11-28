@@ -232,7 +232,7 @@ Do not add scroll hijacking, scroll-snap traps, or custom scroll containers.
 - Body scroll is not locked. The panel is a navigation list, not a modal.
 - `aria-expanded` and `aria-controls` are set on the trigger.
 
-**Planned:** consider returning focus to the trigger when the menu closes via Escape, and keep `aria-controls` pointing to a mounted element.
+**Implemented:** focus returns to the trigger when the menu closes with Escape. If the menu closes because the viewport reaches `md`, focus moves to the first desktop navigation link instead of being dropped. `aria-controls` is set only while the mobile panel is mounted.
 
 ---
 
@@ -353,13 +353,16 @@ The About, Skills, Projects, Experience, and Contact sections are implemented in
 
 ### 9.3 Projects
 
+**Implemented:** the responsive bento grid, project cards, and detail modal are in place.
+
 - Eyebrow: "Featured projects".
 - Heading: "Things I have built."
 - Bento grid (section 10).
-- Category filter chips: All plus real categories. Filtering must be keyboard accessible and announce the result count.
-- Cards show title, short description, tech chips, and links that exist.
-- No placeholder project may look like a real shipped product. Until real data exists, show an honest empty/placeholder state.
+- Cards show the approved title, short description, tech chips, and only links that exist.
 - Sorting is by editorial order, not invented popularity.
+- Category filtering is **deferred**: there are three approved projects and no approved category taxonomy. Do not add filters to satisfy a checklist.
+- The image lightbox is **deferred**: no real project screenshots exist.
+- An empty state is **not applicable** while approved project data exists.
 
 ### 9.4 Experience
 
@@ -387,42 +390,39 @@ The About, Skills, Projects, Experience, and Contact sections are implemented in
 
 ### 9.6 Footer
 
-**Final:** Milestone 4 revision — a quiet technical end-cap, deliberately separate from the Contact section.
+**Final:** Milestone 4 revision — a quiet technical end-cap, deliberately separate from the Contact section. The manually edited version is intentional user work and is preserved byte-for-byte.
 
-- Do not use the personal logo, name, handle, navigation links, section names, or social icons. Social icons belong in Contact.
+- Do not use the personal logo, handle, navigation links, section names, or social icons. Social icons belong in Contact.
 - Use a subtle top border and optional low-opacity grid or corner marks built from existing border and primary tokens.
 - Mono technical metadata may appear as decorative text such as `// end of page` and `EOF`, marked `aria-hidden`; do not invent statistics or system claims.
-- The copyright line contains the current year generated at render time and no personal name.
-- A concise, truthful attribution may read "Built with Next.js and Tailwind CSS".
+- The copyright line contains the current year generated at render time. The preserved manual copy includes the personal name and "Made with love, code, and curiosity in Bandung"; the city remains an unverified content blocker in the roadmap.
 - Stack on mobile; compose a compact row from `sm` upward. No horizontal overflow.
 - Dark and light themes use existing tokens. No glow, heavy blur, or large gradients.
 
-**Implemented:** `components/layout/Footer.tsx` follows this direction as of Milestone 4.
+**Implemented:** `components/layout/Footer.tsx` is the preserved manual version. Do not reformat, reset, or redesign it without explicit approval.
 
 ---
 
 ## 10. Bento project layout
 
-**Planned.**
+**Implemented (two-column variant).**
 
-- Grid: one column on mobile, two at `md`, twelve columns at `lg`.
+- Grid: one column on mobile, two from `md`; the featured project spans both columns. The original 12-column span mock is not used because there are only three approved projects.
 - Gaps: `gap-4` → `sm:gap-6`.
 - Card radius: 1rem–1.5rem, consistent within the grid.
 - Border: 1 px border token; surface background.
 - Card padding: 1.25rem → 1.5rem.
-- One featured card may span `lg:col-span-7` and two rows; supporting cards fill the remaining space.
-- Compact cards span 4 columns; wide cards span 8.
-- Every card must remain readable at a single-column span. Do not rely on a card being wide.
+- Every card remains readable at a single-column span.
 - Hover: border shifts toward primary and the card lifts by 2–4 px. No large scale, no glow.
-- Focus: the whole card is a single link target when it opens a detail view; nested links need separate hit areas and labels.
-- Images: `next/image`, fixed aspect ratio, `sizes` set, no layout shift.
-- Empty state: a dashed placeholder card with a clear "Projects coming soon" message and no fake metadata.
+- Focus: the whole card is a single dialog trigger; nested links need separate hit areas and labels.
+- Previews are CSS compositions marked `aria-hidden`, not fabricated screenshots.
+- Empty state: not applicable while approved project data exists.
 
 ---
 
 ## 11. Project detail modal and image lightbox
 
-**Planned.**
+**Modal implemented; lightbox deferred.**
 
 ### Modal
 
@@ -435,8 +435,9 @@ The About, Skills, Projects, Experience, and Contact sections are implemented in
 - Mobile: near-full-width panel with safe-area padding.
 - Reduced motion: instant open/close, no scale or slide.
 
-### Lightbox
+### Lightbox — deferred
 
+- No real project screenshots exist, so no lightbox is shipped. Category filtering and an artificial empty state are deferred for the same reason: the approved data set is small and complete.
 - Full-screen viewer for project screenshots.
 - Backdrop near-black; image contained within 85–90% of the viewport.
 - Controls: previous, next, close; counter such as "2 / 5".
@@ -580,21 +581,18 @@ The following items are not yet complete. Track them in `docs/PROJECT_ROADMAP.md
 
 | Item | Status |
 |---|---|
-| Hero name and role never wrap | Implemented |
-| Responsive typography audit with no horizontal overflow | Implemented (metric-based); real-browser check pending |
-| HeroVisual float, light sweep, hover pause/scale | Implemented |
+| Hero name and role never wrap | Implemented and browser-verified at 320–1440 px |
+| Responsive typography audit with no horizontal overflow | Implemented and browser-verified in both themes |
+| HeroVisual float, light sweep, hover pause/scale | Implemented; hover scale disabled under reduced motion |
 | Personal logo integration in the navbar | Implemented |
 | Social link validation and filtering | Implemented |
-| Manual browser QA for Phase 3 interactions | Pending |
-| About section | Planned |
-| Skills section | Planned |
-| Projects bento grid, filters, modal, lightbox | Planned |
-| Experience timeline | Planned |
-| Contact section and mailto fallback | Planned |
-| Footer | Planned |
-| Developer Terminal | Planned |
-| GitHub Activity | Planned |
-| Command Palette | Planned |
+| About, Skills, Experience, Contact | Implemented |
+| Projects bento grid and detail modal | Implemented |
+| Projects category filters, lightbox, empty state | Deferred with reasons in §9.3 |
+| Footer | Implemented and preserved byte-for-byte |
+| Developer Terminal | Planned (Phase 5) |
+| GitHub Activity | Planned (Phase 5) |
+| Command Palette | Planned (Phase 5) |
 | Favicon, OG image, sitemap, robots | Planned (Phase 6) |
 
 Placeholders must remain clearly marked until the corresponding content or asset is provided.
