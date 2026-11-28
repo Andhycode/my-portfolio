@@ -28,7 +28,7 @@ Rules:
 | 1 — Project Audit & Planning | Completed | `docs/PROJECT_AUDIT.md` (local only, excluded from Git) |
 | 2 — Foundation | Completed and committed | Commit `ff764e4` — `chore: initialize portfolio foundation` |
 | 3 — Navigation & Hero | Completed and committed | Commit `63ea6f2` — `feat: add floating navigation and hero section` |
-| 4 — Main Portfolio Sections | **In progress** — Milestones 1–2 completed and committed; Milestone 3 next | Verification results below |
+| 4 — Main Portfolio Sections | **In progress** — Milestones 1–3 committed and verified; Milestone 4 next | Verification results below |
 | 5 — Advanced Features | Not started | — |
 | 6 — Testing & Optimization | Not started | — |
 | 7 — Final Review | Not started | — |
@@ -40,8 +40,9 @@ Commits on `main`:
 - `63ea6f2` — `feat: add floating navigation and hero section`
 - `dd5193b` — `feat: implement About and Skills sections with corresponding data models`
 - `c6dfeaf` — `feat: add featured projects section with detail modal`
+- `1b531ab` — `feat: add experience and education sections`
 
-Working tree is clean after the Milestone 2 feature commit. A follow-up docs commit records this roadmap state.
+Working tree was clean after the Milestone 3 feature commit. This follow-up docs commit records the final roadmap state.
 
 ---
 
@@ -214,9 +215,9 @@ Manual browser QA for interactive behavior is carried into Phase 6; no headless 
 
 ## Phase 4 — Main Portfolio Sections
 
-**Status: In progress — Milestones 1–2 completed and committed; Milestone 3 (Experience & Education) next.**
+**Status: In progress — Milestones 1–3 completed and committed; Milestone 4 (Contact & Footer) next.**
 
-Milestone 1 (About & Skills) is committed as `dd5193b`. Milestone 2 (Featured Projects) is committed as `c6dfeaf`. Milestone 3 (Experience & Education) is next. Contact, footer, and the shared experience/education types remain open. Phase 4 is not complete.
+Milestone 1 (About & Skills) is committed as `dd5193b`. Milestone 2 (Featured Projects) is committed as `c6dfeaf`. Milestone 3 (Experience & Education) is committed as `1b531ab`. Milestone 4 (Contact & Footer) is next. Phase 4 is not complete.
 
 ### Milestone 1 — About & Skills (completed and committed)
 
@@ -303,15 +304,49 @@ Notes:
 - Filtering is intentionally omitted while there are three projects and no approved category taxonomy. The lightbox is deferred until real screenshots exist.
 - `docs/DESIGN_SPEC.md` sections 9–11 still describe Projects as a placeholder and the modal/lightbox as planned. They were left unchanged per scope.
 
-### Milestone 3 — Experience & Education (next)
+### Milestone 3 — Experience & Education (completed and committed)
 
-**Status: Next milestone — not started.**
+Commit:
 
-- [ ] Add approved education and experience data only; use marked placeholders where information is missing.
-- [ ] Add shared types for experience and education.
-- [ ] Build the vertical timeline with separate education and experience groups.
-- [ ] Replace the Experience placeholder in `app/page.tsx`.
-- [ ] Run typecheck, lint, production build, and a runtime smoke test.
+```text
+1b531abfa10c800c4bbda739c40113bfbeb814ca
+feat: add experience and education sections
+```
+
+- [x] Add `data/experience.ts` with the three approved education entries and four approved learning areas only.
+- [x] Do not invent employers, job titles, dates, clients, internships, or professional achievements.
+- [x] Add shared types for education entries and learning areas.
+- [x] Build the vertical education timeline with a thin rule and compact nodes; mark the current entry with a restrained green accent and an "In Progress" badge.
+- [x] Present Learning & Development as technical exploration, separate from formal education.
+- [x] Derive related project labels from `data/projects.ts` instead of duplicating project titles in data.
+- [x] Replace the Experience placeholder in `app/page.tsx`; keep the Contact placeholder.
+- [x] Use semantic headings, list markup, and decorative `aria-hidden` icons; links to `#projects` are real navigation.
+- [x] Use shared tokens for both themes; colour-only transitions are disabled by the existing reduced-motion rules.
+- [x] Run typecheck, lint, production build, and a runtime smoke test.
+
+### Milestone 3 verification
+
+| Check | Command | Result |
+|---|---|---|
+| Typecheck | `node_modules/.bin/tsc --noEmit` | Pass, exit 0 |
+| Lint | `node_modules/.bin/eslint` | Pass, exit 0 |
+| Build | `node_modules/.bin/next build` | Pass, exit 0; `/` and `/_not-found` prerendered |
+| Smoke test | `next start -p 3100` + `curl` | `/` 200 |
+| Anchors | `grep` on rendered HTML | `id="experience"` present; experience placeholder absent |
+| Content | `grep` on rendered HTML | Three education institutions and four learning areas present |
+| Headings | `grep` on rendered HTML | `h1=1`, `h2=5`, `h3=9`, `h4=7` |
+| Links | `grep` on rendered HTML | No empty `href`; project labels link to `#projects` |
+| Visual | Headless Firefox | Static full-page screenshots generated at 1440 px, 768 px, and 390 px; dark theme |
+
+Notes:
+
+- No formal employment section was added because no employment history was approved. The section note says explicitly that no professional employment history is listed.
+- Related project labels come from `PROJECTS`, so no project titles or statuses are duplicated in the Experience data.
+- Static screenshots were generated but could not be visually inspected in this session because image input was unavailable. Light theme was not separately screenshotted; both themes use the same shared tokens.
+
+### Milestone 4 — Contact & Footer (next)
+
+**Status: Next milestone — not started.** The remaining Phase 4 work is listed below. Do not begin without approval.
 
 **Remaining Phase 4 work**
 
@@ -319,7 +354,8 @@ Notes:
 
 - [x] Add `data/projects.ts` with a typed project model. Use real data only.
 - [x] Add shared types for projects.
-- [ ] Replace the remaining `SectionPlaceholder` usage in `app/page.tsx` for experience and contact.
+- [x] Replace the Experience placeholder in `app/page.tsx`. (Milestone 3.)
+- [ ] Replace the Contact placeholder in `app/page.tsx`.
 
 ### Projects
 
@@ -339,11 +375,11 @@ Notes:
 
 ### Quality gates
 
-- [ ] Responsive check at 320, 375, 768, 1024, and 1440 px. (Headless Firefox checked 1440, 768, and 390 px; full matrix pending.)
+- [ ] Responsive check at 320, 375, 768, 1024, and 1440 px. (Headless Firefox generated screenshots at 1440, 768, and 390 px; full matrix pending.)
 - [ ] Keyboard and focus review for filters, modal, and lightbox. (Modal uses a native dialog; interactive keyboard pass pending.)
-- [ ] Run typecheck, lint, and build after each remaining milestone. (Milestones 1–2 passed.)
-- [ ] Runtime smoke test of all anchors and interactive sections. (Milestones 1–2 passed.)
-- [ ] Report changes and wait for approval. (Milestones 1–2 reported; Milestone 3 awaits approval.)
+- [ ] Run typecheck, lint, and build after each remaining milestone. (Milestones 1–3 passed.)
+- [ ] Runtime smoke test of all anchors and interactive sections. (Milestones 1–3 passed.)
+- [ ] Report changes and wait for approval. (Milestones 1–3 reported; Milestone 4 awaits approval.)
 
 ---
 
