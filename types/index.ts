@@ -16,6 +16,7 @@ export type SocialLink = {
   platform: SocialPlatform;
   label: string;
   href: string;
+  display?: string;
   isPlaceholder?: boolean;
 };
 
@@ -33,14 +34,6 @@ export type Profile = {
   focusStack: readonly string[];
   availability: Availability;
   socials: readonly SocialLink[];
-};
-
-export type SectionPlaceholderContent = {
-  id: string;
-  index: string;
-  eyebrow: string;
-  title: string;
-  description: string;
 };
 
 export type AboutFact = {
@@ -104,4 +97,44 @@ export type LearningArea = {
   description: string;
   icon: LearningAreaIcon;
   projectIds?: readonly string[];
+};
+
+export type ContactInfoPlatform = "email" | "whatsapp";
+
+export type ContactDetail = {
+  id: string;
+  platform: ContactInfoPlatform;
+  label: string;
+};
+
+export type ContactSocialPlatform = Extract<
+  SocialPlatform,
+  "github" | "linkedin" | "instagram"
+>;
+
+export type ContactFieldName = "name" | "email" | "subject" | "message";
+
+export type ContactField = {
+  name: ContactFieldName;
+  label: string;
+  placeholder: string;
+  kind: "input" | "textarea";
+  type?: "text" | "email";
+  autoComplete?: string;
+  layout: "half" | "full";
+  requiredMessage: string;
+};
+
+export type ContactContent = {
+  eyebrow: string;
+  title: string;
+  description: string;
+  formTitle: string;
+  note: string;
+  submitLabel: string;
+  emailFormatMessage: string;
+  followLabel: string;
+  details: readonly ContactDetail[];
+  socials: readonly ContactSocialPlatform[];
+  fields: readonly ContactField[];
 };

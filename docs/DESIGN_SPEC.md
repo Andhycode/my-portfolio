@@ -329,9 +329,7 @@ Structure:
 
 ## 9. Content sections
 
-The current About, Skills, Projects, Experience, and Contact sections are **placeholders** with real anchors. They exist so navigation and active-section tracking work. Their headings and descriptions describe intent, not delivered content.
-
-**Planned:** Phase 4 replaces the placeholders with the layouts below.
+The About, Skills, Projects, Experience, and Contact sections are implemented in Phase 4. The layouts below remain the visual reference; phase status and open items live in `docs/PROJECT_ROADMAP.md`.
 
 ### 9.1 About
 
@@ -375,23 +373,31 @@ The current About, Skills, Projects, Experience, and Contact sections are **plac
 
 ### 9.5 Contact
 
-- Eyebrow: "Contact".
-- Heading: "Let's build something."
-- Primary action: email link. Until an email exists, the section explains that contact details are being finalized rather than showing a dead form.
-- Secondary actions: WhatsApp, LinkedIn, GitHub — only if valid.
-- If a form is added later, it must have a working backend or use a `mailto` fallback. Never ship a form that silently discards messages.
-- Include a short response-time note only if it is true.
+**Final:** Milestone 4 refined direction.
+
+- Eyebrow: "GET IN TOUCH" with a short decorative rule.
+- Two balanced columns at `lg`: contact information on the left, form card on the right. Stack on smaller screens.
+- Left column: heading "Let's build something together.", the approved description, an email card, a WhatsApp card, and a "FOLLOW ME" icon row.
+- Email and WhatsApp values come from validated social data. GitHub, LinkedIn, and Instagram icons render only when their profile URLs are valid; never invent a destination.
+- Right column: "Send a Message" form with Name and Email side by side from `sm`, full-width Subject and Message fields, and a full-width malachite submit action.
+- The form validates required fields and email format, then opens the visitor's email app through `mailto:andhisan283@gmail.com`. The generated message includes the visitor's name, email, subject, and message.
+- No backend, storage, fake delivery message, or unverified response-time claim. A short note explains that submitting opens the visitor's email app.
+
+**Implemented:** `components/sections/Contact.tsx` and its focused child components follow this direction as of Milestone 4.
 
 ### 9.6 Footer
 
-**Planned.**
+**Final:** Milestone 4 revision — a quiet technical end-cap, deliberately separate from the Contact section.
 
-- One compact row at `lg`, stacked on mobile.
-- Left: brand mark and a short line.
-- Center or right: section links and valid social links.
-- Bottom: copyright with the current year, "Built with Next.js and Tailwind CSS".
-- Optional back-to-top link.
-- No newsletter signup, no fake legal pages, no dead links.
+- Do not use the personal logo, name, handle, navigation links, section names, or social icons. Social icons belong in Contact.
+- Use a subtle top border and optional low-opacity grid or corner marks built from existing border and primary tokens.
+- Mono technical metadata may appear as decorative text such as `// end of page` and `EOF`, marked `aria-hidden`; do not invent statistics or system claims.
+- The copyright line contains the current year generated at render time and no personal name.
+- A concise, truthful attribution may read "Built with Next.js and Tailwind CSS".
+- Stack on mobile; compose a compact row from `sm` upward. No horizontal overflow.
+- Dark and light themes use existing tokens. No glow, heavy blur, or large gradients.
+
+**Implemented:** `components/layout/Footer.tsx` follows this direction as of Milestone 4.
 
 ---
 

@@ -6,6 +6,7 @@ type SectionHeadingProps = {
   title: ReactNode;
   description?: string;
   align?: "left" | "center";
+  eyebrowRule?: boolean;
   className?: string;
 };
 
@@ -14,6 +15,7 @@ export function SectionHeading({
   title,
   description,
   align = "left",
+  eyebrowRule = false,
   className,
 }: SectionHeadingProps) {
   return (
@@ -26,6 +28,12 @@ export function SectionHeading({
     >
       <p className="mb-3 font-mono text-xs uppercase tracking-[0.24em] text-primary">
         {eyebrow}
+        {eyebrowRule ? (
+          <span
+            aria-hidden="true"
+            className="ml-3 inline-block h-px w-8 translate-y-[-2px] bg-primary/60"
+          />
+        ) : null}
       </p>
       <h2 className="text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
         {title}

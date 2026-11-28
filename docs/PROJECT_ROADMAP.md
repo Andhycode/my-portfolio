@@ -28,7 +28,7 @@ Rules:
 | 1 — Project Audit & Planning | Completed | `docs/PROJECT_AUDIT.md` (local only, excluded from Git) |
 | 2 — Foundation | Completed and committed | Commit `ff764e4` — `chore: initialize portfolio foundation` |
 | 3 — Navigation & Hero | Completed and committed | Commit `63ea6f2` — `feat: add floating navigation and hero section` |
-| 4 — Main Portfolio Sections | **In progress** — Milestones 1–3 committed and verified; Milestone 4 next | Verification results below |
+| 4 — Main Portfolio Sections | **In progress** — Milestones 1–4 implemented and committed; final QA and review pending | Verification results below |
 | 5 — Advanced Features | Not started | — |
 | 6 — Testing & Optimization | Not started | — |
 | 7 — Final Review | Not started | — |
@@ -41,8 +41,9 @@ Commits on `main`:
 - `dd5193b` — `feat: implement About and Skills sections with corresponding data models`
 - `c6dfeaf` — `feat: add featured projects section with detail modal`
 - `1b531ab` — `feat: add experience and education sections`
+- `HEAD` — `feat: implement contact section and footer`
 
-Working tree was clean after the Milestone 3 feature commit. This follow-up docs commit records the final roadmap state.
+Working tree is clean after the Milestone 4 feature commit. Final QA and review remain open below.
 
 ---
 
@@ -215,9 +216,9 @@ Manual browser QA for interactive behavior is carried into Phase 6; no headless 
 
 ## Phase 4 — Main Portfolio Sections
 
-**Status: In progress — Milestones 1–3 completed and committed; Milestone 4 (Contact & Footer) next.**
+**Status: In progress — Milestones 1–4 implemented and committed; final QA and review pending.**
 
-Milestone 1 (About & Skills) is committed as `dd5193b`. Milestone 2 (Featured Projects) is committed as `c6dfeaf`. Milestone 3 (Experience & Education) is committed as `1b531ab`. Milestone 4 (Contact & Footer) is next. Phase 4 is not complete.
+Milestone 1 (About & Skills) is committed as `dd5193b`. Milestone 2 (Featured Projects) is committed as `c6dfeaf`. Milestone 3 (Experience & Education) is committed as `1b531ab`. Milestone 4 is committed as current `HEAD` with `feat: implement contact section and footer`. Contact follows the written safi.dev layout reference with email and WhatsApp cards plus a GitHub/LinkedIn/Instagram row. The Footer is a quiet technical end-cap, and the user's manual footer edits were preserved exactly as intentional work. `docs/DESIGN_SPEC.md` sections 9 and 9.5 were updated for Contact; section 9.6 still describes the pre-manual footer direction and is tracked for final review. Phase 4 remains open pending final review and is not complete.
 
 ### Milestone 1 — About & Skills (completed and committed)
 
@@ -344,9 +345,56 @@ Notes:
 - Related project labels come from `PROJECTS`, so no project titles or statuses are duplicated in the Experience data.
 - Static screenshots were generated but could not be visually inspected in this session because image input was unavailable. Light theme was not separately screenshotted; both themes use the same shared tokens.
 
-### Milestone 4 — Contact & Footer (next)
+### Milestone 4 — Contact & Footer (committed)
 
-**Status: Next milestone — not started.** The remaining Phase 4 work is listed below. Do not begin without approval.
+**Status: Implemented, verified, and committed; manual Footer changes preserved exactly. Phase 4 remains in progress pending final review.**
+
+Commit:
+
+```text
+HEAD
+feat: implement contact section and footer
+```
+
+- [x] Refine, rather than replace, the existing two-column Contact section: 5/7 columns at `lg`, stacked below `lg` to keep tablet and mobile layouts comfortable.
+- [x] Add the `GET IN TOUCH` eyebrow with a short decorative rule through an opt-in `eyebrowRule` prop on the shared `SectionHeading`.
+- [x] Restore the approved heading “Let's build something together.” and the approved description.
+- [x] Replace the GitHub card with Email and WhatsApp information cards. Email uses `mailto:andhisan283@gmail.com`; WhatsApp displays `+62 858-7259-4124` and links to `https://wa.me/6285872594124` in a new tab with `rel="noopener noreferrer"`.
+- [x] Correct the stored WhatsApp URL in `data/profile.ts` and add a `display` value; no other social data was invented.
+- [x] Add a `FOLLOW ME` row with GitHub, LinkedIn, and Instagram icons. All three URLs come from validated `PROFILE.socials` entries through `getVisibleSocials`; no fabricated destinations.
+- [x] Refine `components/contact/ContactForm.tsx`: `Send a Message` card, Name/Email side by side from `sm`, full-width Subject and Message, six-row textarea, full-width malachite submit action with a send icon.
+- [x] Use labels “Your Name”, “Email Address”, “Subject”, and “Message” with placeholders, required-field and email-format validation, visible `role="alert"` feedback, `aria-invalid`, `aria-describedby`, and first-invalid-field focus.
+- [x] Keep `lib/contact.ts` honest: encoded `mailto:` subject and body include the visitor's name, email, subject, and message. No storage, backend, or fake success message.
+- [x] Preserve `components/layout/Footer.tsx` exactly as manually edited: quiet technical end-cap with low-opacity grid and corner marks, dynamic copyright with personal name, “Made with love, code, and curiosity in Bandung”, and `EOF`; no logo, handle, navigation, section names, or social icons.
+- [x] Update `docs/DESIGN_SPEC.md` sections 9 and 9.5 for the implemented Contact layout; section 9.6 retains the pre-manual footer direction and needs reconciliation in final review.
+- [x] Remove the last placeholder and the now-unused `SectionPlaceholder` component and `SECTION_PLACEHOLDERS` data.
+- [x] Use shared tokens and primitives; no new dependencies or global token changes.
+- [x] Run typecheck, lint, production build, and a runtime smoke test.
+
+### Milestone 4 verification
+
+| Check | Command | Result |
+|---|---|---|
+| Typecheck | `node_modules/.bin/tsc --noEmit` | Pass, exit 0 |
+| Lint | `node_modules/.bin/eslint` | Pass, exit 0 |
+| Build | `node_modules/.bin/next build` | Pass, exit 0; `/` and `/_not-found` prerendered |
+| Smoke test | `next start -p 3100` + Python HTTP check | `/` 200, unknown route 404 |
+| Content | Rendered HTML | `GET IN TOUCH`, approved heading/description, both info cards, `FOLLOW ME`, all four field labels, `Send Message`, mailto note, manual footer copy, and dynamic year present |
+| Links | Rendered HTML | Valid email, WhatsApp, GitHub, LinkedIn, and Instagram URLs; old WhatsApp number absent; no `href=""`; all six navbar anchors retained |
+| Footer restrictions | Rendered `<footer>` | No logo, handle, `<nav>`, social icons, or mailto/GitHub links; manual copyright/location copy present |
+| Manual Footer preservation | `sha256sum` | Unchanged before and after verification: `f66eb37e1c52e99c495d89ae2f214fc00cb3beb96ae5c7a3cec132af517ffbdb` |
+| Placeholders | Rendered HTML | No “coming next” placeholder remains |
+| Headings | Rendered HTML | `h1=1`, `h2=5`, `h3=10`, `h4=7` |
+| Visual | Headless Firefox | Static full-page screenshots generated at 1440 px, 768 px, and 390 px; dark theme |
+
+Notes:
+
+- Typecheck, lint, build, and the HTTP smoke test were re-run against the committed tree, including the manual Footer edits.
+- The Footer was manually edited after the initial implementation. It was not modified, reformatted, or replaced during this commit; the committed file is the user's current version. The “Bandung” copy was preserved as intentional user work and has not been independently verified, so the location blocker remains open.
+- The safi.dev screenshot was not attached or available in the workspace, so the written layout description was used. Static screenshots were generated but could not be visually inspected because this model does not accept image input.
+- Light theme was not visually captured; both themes use the same existing tokens, which were reviewed in code. This remains a QA limitation.
+- No browser automation was available, so live validation focus behavior and the default-mail-app handoff were not exercised. The pure validation/mailto logic is implemented in `lib/contact.ts` and type-checked.
+- `SectionHeading` gained one opt-in prop (`eyebrowRule`) with no default visual change to other sections; this was the only shared primitive edit.
 
 **Remaining Phase 4 work**
 
@@ -355,7 +403,7 @@ Notes:
 - [x] Add `data/projects.ts` with a typed project model. Use real data only.
 - [x] Add shared types for projects.
 - [x] Replace the Experience placeholder in `app/page.tsx`. (Milestone 3.)
-- [ ] Replace the Contact placeholder in `app/page.tsx`.
+- [x] Replace the Contact placeholder in `app/page.tsx`. (Milestone 4.)
 
 ### Projects
 
@@ -368,18 +416,21 @@ Notes:
 
 ### Contact and footer
 
-- [ ] Build the contact section with valid links only.
-- [ ] Add a `mailto` fallback or a working form backend. Never ship a silent form.
-- [ ] Build the footer with navigation, valid socials, copyright, and optional back-to-top.
-- [ ] Remove the temporary placeholder components when all sections are delivered.
+- [x] Build the contact section with valid email, WhatsApp, and social links only.
+- [x] Add a `mailto` fallback or a working form backend. Never ship a silent form. (Milestone 4 adds a validated `mailto:` form; no data is stored.)
+- [x] Build the footer as a quiet technical end-cap with a divider, dynamic copyright, and user-provided copy. The committed version preserves the manual edits and contains no logos, social icons, or navigation.
+- [x] Remove the temporary placeholder components when all sections are delivered.
 
 ### Quality gates
 
-- [ ] Responsive check at 320, 375, 768, 1024, and 1440 px. (Headless Firefox generated screenshots at 1440, 768, and 390 px; full matrix pending.)
+- [ ] Responsive check at 320, 375, 768, 1024, and 1440 px. (Headless Firefox generated screenshots at 1440, 768, and 390 px across Milestones 2–4; full matrix pending.)
 - [ ] Keyboard and focus review for filters, modal, and lightbox. (Modal uses a native dialog; interactive keyboard pass pending.)
-- [ ] Run typecheck, lint, and build after each remaining milestone. (Milestones 1–3 passed.)
-- [ ] Runtime smoke test of all anchors and interactive sections. (Milestones 1–3 passed.)
-- [ ] Report changes and wait for approval. (Milestones 1–3 reported; Milestone 4 awaits approval.)
+- [ ] Run typecheck, lint, and build after each remaining milestone. (Milestones 1–4 passed.)
+- [ ] Runtime smoke test of all anchors and interactive sections. (Milestones 1–4 passed.)
+- [x] Report changes and commit Milestone 4 after approval.
+- [ ] Phase 4 final review before marking the phase complete.
+- [ ] Visual QA of the light theme when theme-controlled browser automation is available.
+- [ ] Interactive QA for form validation, focus handling, and the `mailto:` handoff when browser automation is available.
 
 ---
 
@@ -475,11 +526,11 @@ These items gate final content. They do not block structural work, but must not 
 ### Contact
 
 - [x] Email address — `andhisan283@gmail.com` in `data/profile.ts`
-- [x] WhatsApp number in international format — `https://wa.me/6285871594124`
+- [x] WhatsApp number in international format — `https://wa.me/6285872594124`, displayed as `+62 858-7259-4124`
 - [x] LinkedIn URL — `https://linkedin.com/in/andhika-bayuputra-652a08421`
 - [x] Instagram URL — `https://instagram.com/andhyx28`
 - [ ] Confirmed availability status
-- [ ] Specific city or location
+- [ ] Confirmed city or location for public copy (the manual Footer says “Bandung”; preserved as user work, not independently verified)
 
 ### Assets
 
