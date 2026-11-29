@@ -7,6 +7,7 @@ import {
   FaWhatsapp,
 } from "react-icons/fa6";
 import { ArrowDown, ArrowUpRight, Mail, MapPin } from "lucide-react";
+import { Magnetic } from "@/components/effects/Magnetic";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { PROFILE } from "@/data/profile";
@@ -79,14 +80,18 @@ export function Hero() {
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
-              <Button href="#projects" size="lg">
-                View Projects
-                <ArrowUpRight className="size-4" aria-hidden="true" />
-              </Button>
-              <Button href="#contact" variant="outline" size="lg">
-                Contact Me
-                <Mail className="size-4" aria-hidden="true" />
-              </Button>
+              <Magnetic>
+                <Button href="#projects" size="lg">
+                  View Projects
+                  <ArrowUpRight className="size-4" aria-hidden="true" />
+                </Button>
+              </Magnetic>
+              <Magnetic>
+                <Button href="#contact" variant="outline" size="lg">
+                  Contact Me
+                  <Mail className="size-4" aria-hidden="true" />
+                </Button>
+              </Magnetic>
             </div>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
