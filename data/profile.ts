@@ -31,8 +31,8 @@ export const PROFILE = {
     {
       platform: "whatsapp",
       label: "WhatsApp",
-      href: "https://wa.me/6285872594124",
-      display: "+62 858-7259-4124",
+      href: "https://wa.me/6285871594124",
+      display: "+62 858-7159-4124",
     },
     {
       platform: "email",

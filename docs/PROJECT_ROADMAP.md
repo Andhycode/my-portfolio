@@ -30,7 +30,7 @@ Rules:
 | 3 — Navigation & Hero | Completed and committed | Commit `63ea6f2` — `feat: add floating navigation and hero section` |
 | 4 — Main Portfolio Sections | Completed and committed | Commit `6c2c79b`; final QA evidence below |
 | 5 — Advanced Features | Completed and committed | Commits `6bf8aaa`, `739ff53`; verification below |
-| 6 — Testing & Optimization | Not started | — |
+| 6 — Testing & Optimization | Completed and committed locally | Phase 6 evidence and limitations below; push status reported separately |
 | 7 — Final Review | Not started | — |
 
 Commits on `main`:
@@ -46,7 +46,7 @@ Commits on `main`:
 - `6bf8aaa` — `feat: add command palette, terminal, github activity, and email copy`
 - `739ff53` — `feat: add scroll progress, reveal, cursor, and magnetic effects`
 
-Phase 5 is implemented and committed. Documentation is updated in the same phase.
+Phases 5 and 6 are implemented and committed locally. Documentation is updated in the same phases.
 
 ---
 
@@ -362,7 +362,7 @@ feat: implement contact section and footer
 - [x] Refine, rather than replace, the existing two-column Contact section: 5/7 columns at `lg`, stacked below `lg` to keep tablet and mobile layouts comfortable.
 - [x] Add the `GET IN TOUCH` eyebrow with a short decorative rule through an opt-in `eyebrowRule` prop on the shared `SectionHeading`.
 - [x] Restore the approved heading “Let's build something together.” and the approved description.
-- [x] Replace the GitHub card with Email and WhatsApp information cards. Email uses `mailto:andhisan283@gmail.com`; WhatsApp displays `+62 858-7259-4124` and links to `https://wa.me/6285872594124` in a new tab with `rel="noopener noreferrer"`.
+- [x] Replace the GitHub card with Email and WhatsApp information cards. Email uses `mailto:andhisan283@gmail.com`; WhatsApp displays `+62 858-7159-4124` and links to `https://wa.me/6285871594124` in a new tab with `rel="noopener noreferrer"`; the values were corrected in Phase 6.
 - [x] Correct the stored WhatsApp URL in `data/profile.ts` and add a `display` value; no other social data was invented.
 - [x] Add a `FOLLOW ME` row with GitHub, LinkedIn, and Instagram icons. All three URLs come from validated `PROFILE.socials` entries through `getVisibleSocials`; no fabricated destinations.
 - [x] Refine `components/contact/ContactForm.tsx`: `Send a Message` card, Name/Email side by side from `sm`, full-width Subject and Message, six-row textarea, full-width malachite submit action with a send icon.
@@ -527,23 +527,65 @@ Limitations:
 
 ## Phase 6 — Testing & Optimization
 
-**Status: Not started.**
+**Status: Completed and committed locally for the approved audit scope.**
 
-- [ ] Responsive audit across the full breakpoint matrix.
-- [ ] Accessibility audit: landmarks, headings, labels, focus order, contrast, target sizes.
-- [ ] Keyboard-only walkthrough of navigation, menu, filters, modal, lightbox, terminal, and command palette.
-- [ ] Reduced-motion walkthrough of every animated element.
-- [ ] Validate both themes after any color changes.
-- [ ] Review metadata: title templates, description, Open Graph, Twitter cards.
-- [ ] Add favicon and brand icons.
-- [ ] Add an OG image.
-- [ ] Add `sitemap.ts` and `robots.ts` with the production site URL.
-- [ ] Optimize images with `next/image`, explicit dimensions, and appropriate `sizes`.
-- [ ] Review client bundle size and remove unnecessary client components.
-- [ ] Run a Lighthouse or equivalent performance check.
-- [ ] Cross-browser check: Chromium, Firefox, WebKit where available.
-- [ ] Final `npm run typecheck`, `npm run lint`, `npm run build`.
-- [ ] Report results and wait for approval.
+The approved Phase 6 request covered the WhatsApp correction, production link/navigation audit, responsive and interactive QA, theme QA, technical verification, documentation, commit, and push. Favicon/OG image, sitemap/robots, Lighthouse, broad performance optimization, and additional browser engines were explicitly outside this scope and remain open for later planning.
+
+### WhatsApp correction
+
+- [x] Search the active project for the old display number and `wa.me` URL, including ignored local files.
+- [x] Replace both values in `data/profile.ts`; Contact continues to derive the displayed value and destination from the validated social entry, so its design is unchanged.
+- [x] Update the two roadmap references so no old value remains in the active project.
+- [x] Verify the production build HTML contains zero old values and ten occurrences of the corrected values.
+
+### Links and navigation
+
+- [x] Audit navbar links, skip link, hero CTAs, section anchors, experience links, project links, email, WhatsApp, GitHub, LinkedIn, Instagram, footer, command palette, terminal output, and GitHub API links.
+- [x] Confirm zero empty `href` values, zero missing fragment targets, and zero external `target="_blank"` links without `noopener`.
+- [x] Confirm all six section IDs, `#main-content`, `#github`, and `#terminal` render.
+- [x] Verify GitHub, LinkedIn, Instagram, and the corrected WhatsApp destination return HTTP 200 at the time of the check. No URL was invented.
+- [x] Confirm no CV link is exposed because no PDF exists, and no project link is rendered because none was supplied.
+
+### Responsive and theme audit
+
+Firefox 161 over WebDriver BiDi against `next start -p 3100`, at 320, 375, 768, 1024, and 1440 px in both dark and light themes:
+
+| Check | Result |
+|---|---|
+| Document and body horizontal overflow | `scrollWidth === innerWidth` at all ten width/theme combinations |
+| Unclipped elements outside viewport | 0 at all ten combinations |
+| Missing anchor targets / empty `href` | 0 at all ten combinations |
+| Failed images | 0 at all ten combinations |
+| Hero heading | `white-space: nowrap`; font size 28–56 px depending on container width, with no overflow |
+| Body contrast | 16.10:1 dark, 14.10:1 light |
+| Muted text contrast | 7.20:1 dark, 4.60:1 light |
+| Screenshots | Generated for every section at every width in both themes; image input is unavailable to this model, so visual claims rely on DOM geometry, computed styles, and screenshot luminance statistics rather than direct image viewing |
+
+### Interactive audit
+
+| Feature | Result |
+|---|---|
+| Theme toggle | Dark/light toggle applied and persisted in `localStorage` |
+| Mobile navigation | Opens with `aria-expanded="true"`; Escape closes it, removes the panel, and restores focus to the trigger |
+| Command palette | Opens from the visible trigger with combobox focus and 8 results; search narrows to 1 result; Escape closes |
+| Developer terminal | `help` runs, output updates, input clears, and ArrowUp recalls history |
+| Project modal | Opens with close-button focus and scroll lock; close button restores focus and body overflow |
+| Contact form | Empty submit shows 4 alerts and focuses the first field; invalid email focuses the email field; valid values leave no errors |
+| Copy email | Produces either "Copied" or "Copy failed" feedback and a polite status message |
+| Scroll progress | `scaleX` transform updates after scrolling |
+| Reveal effects | No revealed elements remain hidden at zero opacity after scrolling |
+| Console/network errors | 0 log entries and 0 fetch errors captured during the browser pass |
+
+### Reduced motion and verification
+
+- [x] Firefox profile with `ui.prefersReducedMotion=1`: media query true, `scroll-behavior: auto`, caret/float/sweep animations all `none`, custom cursor not mounted, and static hero name plus primary role visible.
+- [x] `npm run typecheck` — passed.
+- [x] `npm run lint` — passed with no errors or warnings.
+- [x] `npm run build` — passed; `/` and `/_not-found` are static, `/api/github` is dynamic.
+- [x] Production smoke test on port 3100: `/` returned HTTP 200 and `/api/github` returned HTTP 200 with real public data for `Andhycode`.
+- [x] Production URL `https://my-potfolio-andhycode.vercel.app` returned HTTP 404 with `x-vercel-error: DEPLOYMENT_NOT_FOUND` at the time of the check. Deployment success is not claimed.
+- [x] Manually edited Footer was not modified.
+- [x] Final result and push status were reported outside this file because Git credentials are environment-specific.
 
 ---
 
@@ -573,7 +615,7 @@ These items gate final content. They do not block structural work, but must not 
 ### Contact
 
 - [x] Email address — `andhisan283@gmail.com` in `data/profile.ts`
-- [x] WhatsApp number in international format — `https://wa.me/6285872594124`, displayed as `+62 858-7259-4124`
+- [x] WhatsApp number in international format — `https://wa.me/6285871594124`, displayed as `+62 858-7159-4124`
 - [x] LinkedIn URL — `https://linkedin.com/in/andhika-bayuputra-652a08421`
 - [x] Instagram URL — `https://instagram.com/andhyx28`
 - [ ] Confirmed availability status
@@ -637,6 +679,9 @@ f5c2b03 feat: implement contact section and footer
 6c2c79b fix: resolve phase 4 QA findings and close phase
 6bf8aaa feat: add command palette, terminal, github activity, and email copy
 739ff53 feat: add scroll progress, reveal, cursor, and magnetic effects
+ed027da docs: record phase 5 implementation and verification
+81d7c74 fix: polish phase 5 accessibility and reveal fallback
+d34cb6d fix: drop ineffective noscript reveal fallback
 ```
 
-Do not commit or push without explicit approval. Phase 5 is implemented and verified; Phase 6 has not started.
+Do not commit or push without explicit approval. Phase 5 is implemented and verified; Phase 6 audit work is implemented and committed locally, with publication status reported separately.

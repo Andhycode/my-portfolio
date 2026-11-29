@@ -617,6 +617,6 @@ The following items are not yet complete. Track them in `docs/PROJECT_ROADMAP.md
 | Command Palette | Implemented (Phase 5) |
 | Copy email, scroll progress, reveal, cursor, magnetic buttons | Implemented (Phase 5) |
 | Optional easter egg | Deferred; optional and not requested |
-| Favicon, OG image, sitemap, robots | Planned (Phase 6) |
+| Favicon, OG image, sitemap, robots | Deferred outside the approved Phase 6 audit scope |
 
 Placeholders must remain clearly marked until the corresponding content or asset is provided.
