@@ -1,5 +1,6 @@
 import { ArrowUpRight, Mail } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa6";
+import { CopyEmailButton } from "@/components/contact/CopyEmailButton";
 import { cn } from "@/lib/cn";
 import type { ContactDetail } from "@/types";
 
@@ -29,32 +30,53 @@ export function ContactDetails({
             ? emailHref.slice("mailto:".length)
             : whatsappDisplay;
 
+          if (isEmail) {
+            return (
+              <li key={detail.id}>
+                <div className="rounded-2xl border border-border bg-surface/40 p-4 transition-colors duration-150 hover:border-primary/40 hover:bg-surface/70">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <a
+                      href={href}
+                      className="group flex min-w-0 flex-1 items-center gap-3"
+                    >
+                      <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-primary/40 bg-primary/10 text-primary">
+                        <Mail className="size-4" aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
+                          {detail.label}
+                        </span>
+                        <span
+                          className="mt-1 block truncate text-sm text-foreground"
+                          title={value}
+                        >
+                          {value}
+                        </span>
+                      </span>
+                    </a>
+                    <CopyEmailButton email={value} className="self-start sm:self-auto" />
+                  </div>
+                </div>
+              </li>
+            );
+          }
+
           return (
             <li key={detail.id}>
               <a
                 href={href}
-                target={isEmail ? undefined : "_blank"}
-                rel={isEmail ? undefined : "noopener noreferrer"}
-                aria-label={
-                  isEmail
-                    ? undefined
-                    : `${detail.label}, ${value} (opens in a new tab)`
-                }
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${detail.label}, ${value} (opens in a new tab)`}
                 className="group flex items-center gap-3 rounded-2xl border border-border bg-surface/40 p-4 transition-colors duration-150 hover:border-primary/40 hover:bg-surface/70"
               >
                 <span
                   className={cn(
                     "inline-flex size-10 shrink-0 items-center justify-center rounded-xl border",
-                    isEmail
-                      ? "border-primary/40 bg-primary/10 text-primary"
-                      : "border-border bg-background/60 text-muted group-hover:text-primary",
+                    "border-border bg-background/60 text-muted group-hover:text-primary",
                   )}
                 >
-                  {isEmail ? (
-                    <Mail className="size-4" aria-hidden="true" />
-                  ) : (
-                    <FaWhatsapp className="size-4" aria-hidden="true" />
-                  )}
+                  <FaWhatsapp className="size-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-muted">

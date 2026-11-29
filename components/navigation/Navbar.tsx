@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Menu, X } from "lucide-react";
+import { Menu, Search, X } from "lucide-react";
 import { NAV_ITEMS, SECTION_IDS } from "@/data/navigation";
 import { useActiveSection } from "@/hooks/useActiveSection";
+import { openCommandPalette } from "@/lib/command-palette";
 import { cn } from "@/lib/cn";
 import { IconButton } from "@/components/ui/IconButton";
 import logo from "@/public/images/brand/logo-ab.png";
@@ -113,6 +114,22 @@ export function Navbar() {
         </div>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={openCommandPalette}
+            aria-label="Open command palette"
+            aria-keyshortcuts="Control+K Meta+K"
+            title="Open command palette (Ctrl/Cmd + K)"
+            className="inline-flex h-9 items-center gap-2 rounded-full border border-border/70 bg-surface/60 px-2.5 text-muted transition-colors hover:border-primary/50 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:px-3"
+          >
+            <Search className="size-4" aria-hidden="true" />
+            <span className="hidden font-mono text-[10px] uppercase tracking-[0.12em] lg:block">
+              Search
+            </span>
+            <kbd className="hidden rounded border border-border/80 bg-background/60 px-1.5 py-0.5 font-mono text-[9px] text-muted xl:block">
+              Ctrl/⌘ K
+            </kbd>
+          </button>
           <ThemeToggle />
           <div ref={menuButtonWrapRef} className="md:hidden">
             <IconButton

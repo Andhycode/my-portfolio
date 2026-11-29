@@ -148,6 +148,18 @@
   }
 }
 
+@keyframes command-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 @layer utilities {
   .animate-caret {
     animation: caret-blink 1.1s steps(1) infinite;
@@ -191,6 +203,19 @@
     animation: project-backdrop-in 180ms ease-out;
   }
 
+  .command-dialog[open] {
+    animation: command-dialog-in 160ms ease-out;
+  }
+
+  .command-dialog::backdrop {
+    background-color: rgb(0 0 0 / 0.65);
+    backdrop-filter: blur(4px);
+  }
+
+  .magnetic {
+    transition: transform 140ms ease-out;
+  }
+
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .hero-float-card:hover .hero-float {
       animation-play-state: paused;
@@ -220,8 +245,19 @@
     }
 
     .project-dialog[open],
-    .project-dialog[open]::backdrop {
+    .project-dialog[open]::backdrop,
+    .command-dialog[open],
+    .command-dialog[open]::backdrop {
       animation: none;
+    }
+
+    .reveal {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    .magnetic {
+      transition: none;
     }
   }
 }

@@ -138,3 +138,58 @@ export type ContactContent = {
   socials: readonly ContactSocialPlatform[];
   fields: readonly ContactField[];
 };
+
+export type CommandAction =
+  | { type: "section"; target: string }
+  | { type: "theme" }
+  | { type: "external"; href: string }
+  | { type: "copy-email"; email: string };
+
+export type CommandItem = {
+  id: string;
+  label: string;
+  description: string;
+  group: string;
+  keywords: readonly string[];
+  action: CommandAction;
+};
+
+export type TerminalCommand = {
+  name: string;
+  description: string;
+};
+
+export type TerminalAction = "clear" | "toggle-theme";
+
+export type TerminalCommandResult = {
+  lines: readonly string[];
+  action?: TerminalAction;
+};
+
+export type GitHubProfile = {
+  login: string;
+  name: string | null;
+  htmlUrl: string;
+  bio: string | null;
+  publicRepos: number;
+  followers: number;
+  following: number;
+};
+
+export type GitHubRepository = {
+  id: number;
+  name: string;
+  description: string | null;
+  htmlUrl: string;
+  language: string | null;
+  stars: number;
+  forks: number;
+  topics: readonly string[];
+  updatedAt: string;
+};
+
+export type GitHubData = {
+  profile: GitHubProfile;
+  repositories: readonly GitHubRepository[];
+  fetchedAt: string;
+};
