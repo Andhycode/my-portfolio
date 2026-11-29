@@ -7,6 +7,8 @@ import {
 } from "react";
 import { cn } from "@/lib/cn";
 
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
 type MagneticProps = {
   children: ReactNode;
   className?: string;
@@ -15,13 +17,16 @@ type MagneticProps = {
 
 export function Magnetic({ children, className, strength = 6 }: MagneticProps) {
   const ref = useRef<HTMLSpanElement>(null);
+  const reducedMotionRef = useRef<MediaQueryList | null>(null);
 
   const handlePointerMove = (event: ReactPointerEvent<HTMLSpanElement>) => {
     if (event.pointerType !== "mouse") {
       return;
     }
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    reducedMotionRef.current ??= window.matchMedia(REDUCED_MOTION_QUERY);
+
+    if (reducedMotionRef.current.matches) {
       return;
     }
 

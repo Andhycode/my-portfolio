@@ -59,6 +59,8 @@ Usage rules:
 - Provide an accessible name on the surrounding link, not on the decorative image.
 - The navbar uses the PNG so `next/image` can serve an optimized raster; keep the SVG for large or vector-only contexts.
 
+**Implemented (Phase 7):** favicon, Apple touch icon, and social preview images are derived from the same mark without recoloring. They live in `app/` so the App Router can emit the matching metadata tags.
+
 ---
 
 ## 3. Color system
@@ -617,6 +619,6 @@ The following items are not yet complete. Track them in `docs/PROJECT_ROADMAP.md
 | Command Palette | Implemented (Phase 5) |
 | Copy email, scroll progress, reveal, cursor, magnetic buttons | Implemented (Phase 5) |
 | Optional easter egg | Deferred; optional and not requested |
-| Favicon, OG image, sitemap, robots | Deferred outside the approved Phase 6 audit scope |
+| Favicon, OG image, sitemap, robots | Implemented in Phase 7; see `docs/PROJECT_ROADMAP.md` |
 
 Placeholders must remain clearly marked until the corresponding content or asset is provided.

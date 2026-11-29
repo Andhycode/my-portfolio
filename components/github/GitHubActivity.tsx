@@ -12,6 +12,8 @@ const PROFILE_HREF =
   getVisibleSocials(PROFILE.socials).find(
     (social) => social.platform === "github",
   )?.href ?? null;
+const GITHUB_SECTION_ID = "github";
+const LOAD_ROOT_MARGIN = "400px 0px";
 
 const dateFormatter = new Intl.DateTimeFormat("en", {
   year: "numeric",
@@ -98,8 +100,16 @@ function LoadingState() {
           <div
             key={index}
             aria-hidden="true"
-            className="h-48 animate-pulse rounded-2xl border border-border bg-surface/40"
-          />
+            className="flex h-48 animate-pulse flex-col rounded-2xl border border-border bg-surface/40 p-5"
+          >
+            <div className="h-4 w-2/3 rounded bg-border/70" />
+            <div className="mt-4 h-3 w-full rounded bg-border/50" />
+            <div className="mt-2 h-3 w-5/6 rounded bg-border/50" />
+            <div className="mt-auto flex gap-2 border-t border-border/70 pt-3">
+              <div className="h-2.5 w-16 rounded bg-border/50" />
+              <div className="h-2.5 w-10 rounded bg-border/50" />
+            </div>
+          </div>
         ))}
       </div>
     </div>
@@ -109,8 +119,37 @@ function LoadingState() {
 export function GitHubActivity() {
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [reloadKey, setReloadKey] = useState(0);
+  const [shouldLoad, setShouldLoad] = useState(
+    () =>
+      typeof window !== "undefined" && typeof IntersectionObserver === "undefined",
+  );
 
   useEffect(() => {
+    if (shouldLoad) {
+      return;
+    }
+
+    const target = document.getElementById(GITHUB_SECTION_ID) ?? document.body;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldLoad(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: LOAD_ROOT_MARGIN },
+    );
+
+    observer.observe(target);
+
+    return () => observer.disconnect();
+  }, [shouldLoad]);
+
+  useEffect(() => {
+    if (!shouldLoad) {
+      return;
+    }
+
     const controller = new AbortController();
 
     const load = async () => {
@@ -144,7 +183,7 @@ export function GitHubActivity() {
     void load();
 
     return () => controller.abort();
-  }, [reloadKey]);
+  }, [reloadKey, shouldLoad]);
 
   if (state.status === "loading") {
     return <LoadingState />;
@@ -179,7 +218,10 @@ export function GitHubActivity() {
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => setReloadKey((key) => key + 1)}
+            onClick={() => {
+              setShouldLoad(true);
+              setReloadKey((key) => key + 1);
+            }}
           >
             Try again
           </Button>

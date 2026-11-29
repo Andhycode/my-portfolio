@@ -9,6 +9,8 @@ export function CustomCursor() {
   const [enabled, setEnabled] = useState(false);
   const ringRef = useRef<HTMLDivElement>(null);
   const dotRef = useRef<HTMLDivElement>(null);
+  const positionRef = useRef({ x: 0, y: 0 });
+  const frameRef = useRef(0);
 
   useEffect(() => {
     const finePointer = window.matchMedia(FINE_POINTER_QUERY);
@@ -40,12 +42,10 @@ export function CustomCursor() {
       return;
     }
 
-    const onMove = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse") {
-        return;
-      }
-
-      const transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0) translate(-50%, -50%)`;
+    const applyPosition = () => {
+      frameRef.current = 0;
+      const { x, y } = positionRef.current;
+      const transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
 
       ring.style.transform = transform;
       dot.style.transform = transform;
@@ -53,7 +53,24 @@ export function CustomCursor() {
       dot.style.opacity = "1";
     };
 
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") {
+        return;
+      }
+
+      positionRef.current = { x: event.clientX, y: event.clientY };
+
+      if (!frameRef.current) {
+        frameRef.current = window.requestAnimationFrame(applyPosition);
+      }
+    };
+
     const onLeave = () => {
+      if (frameRef.current) {
+        window.cancelAnimationFrame(frameRef.current);
+        frameRef.current = 0;
+      }
+
       ring.style.opacity = "0";
       dot.style.opacity = "0";
     };
@@ -63,6 +80,11 @@ export function CustomCursor() {
     window.addEventListener("blur", onLeave);
 
     return () => {
+      if (frameRef.current) {
+        window.cancelAnimationFrame(frameRef.current);
+        frameRef.current = 0;
+      }
+
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("mouseleave", onLeave);
       window.removeEventListener("blur", onLeave);

@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
+import { StructuredData } from "@/components/seo/StructuredData";
+import { PROFILE } from "@/data/profile";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -15,33 +18,35 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-const title = "Andhika Bayuputra — Fullstack Developer";
+const title = `${PROFILE.name} — ${PROFILE.roles[0] ?? "Developer"}`;
 const description =
   "Portfolio of Andhika Bayuputra, a fullstack developer interested in web development, modern tooling, and building useful applications.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: title,
-    template: "%s | Andhika Bayuputra",
+    template: `%s | ${PROFILE.name}`,
   },
   description,
-  applicationName: "Andhika Bayuputra Portfolio",
-  authors: [{ name: "Andhika Bayuputra" }],
+  applicationName: `${PROFILE.name} Portfolio`,
+  authors: [{ name: PROFILE.name }],
   keywords: [
-    "Andhika Bayuputra",
+    PROFILE.name,
     "Fullstack Developer",
     "Web Development",
     "Next.js",
     "TypeScript",
     "Portfolio",
   ],
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: siteUrl,
-    siteName: title,
+    url: "/",
+    siteName: PROFILE.name,
     title,
     description,
   },
@@ -83,6 +88,7 @@ export default function RootLayout({
         >
           {children}
         </ThemeProvider>
+        <StructuredData />
       </body>
     </html>
   );

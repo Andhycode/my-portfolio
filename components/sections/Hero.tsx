@@ -30,6 +30,7 @@ export function Hero() {
   return (
     <section
       id="home"
+      aria-label="Introduction"
       className="relative overflow-hidden pb-20 pt-32 sm:pt-36 lg:pb-28 lg:pt-40"
     >
       <div

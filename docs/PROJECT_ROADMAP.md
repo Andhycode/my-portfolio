@@ -31,7 +31,7 @@ Rules:
 | 4 — Main Portfolio Sections | Completed and committed | Commit `6c2c79b`; final QA evidence below |
 | 5 — Advanced Features | Completed and committed | Commits `6bf8aaa`, `739ff53`; verification below |
 | 6 — Testing & Optimization | Completed and committed locally | Phase 6 evidence and limitations below; push status reported separately |
-| 7 — Final Review | Not started | — |
+| 7 — SEO & Performance Optimization | Completed, committed, and pushed | Phase 7 evidence below |
 
 Commits on `main`:
 
@@ -589,11 +589,62 @@ Firefox 161 over WebDriver BiDi against `next start -p 3100`, at 320, 375, 768, 
 
 ---
 
-## Phase 7 — Final Review
+## Phase 7 — SEO & Performance Optimization
 
-**Status: Not started.**
+**Status: Completed, committed, and pushed to `origin/main`.**
 
-- [ ] Review every section against `docs/DESIGN_SPEC.md`.
+The approved scope for this phase was SEO, discoverability, loading performance, social sharing, favicon/app icons, sitemap/robots, and an honest Lighthouse attempt. The earlier generic “Final Review” checklist is retained below as a remaining release checklist and is not marked complete.
+
+### SEO, metadata, and social sharing
+
+- [x] Keep the accurate title and description, derived from the shared profile data where possible.
+- [x] Add a canonical URL using `NEXT_PUBLIC_SITE_URL` with the repository website URL as the production fallback.
+- [x] Point `metadataBase`, Open Graph `url`, canonical, `robots.txt`, and `sitemap.xml` at the same canonical origin.
+- [x] Add Open Graph and Twitter preview images through the App Router file conventions.
+- [x] Add a `Person` JSON-LD block with the real name, primary role, canonical URL, and visible social URLs only.
+- [x] Verify one `h1`, ordered `h2`/`h3`/`h4` levels, named landmarks, a skip link, and correct logo alt text.
+- [x] Give the hero section an accessible name without changing its layout.
+- [x] Confirm no empty `href`, no missing anchor targets, and no localhost URL in the rendered HTML.
+
+### Icons, search files, and assets
+
+- [x] Add `app/icon.png` (64×64) and `app/apple-icon.png` (180×180), derived from `logo-ab.png` without recoloring.
+- [x] Add `app/opengraph-image.png` and `app/twitter-image.png` (1200×630) using the existing logo, dark background, grid cue, and green/teal/orange palette.
+- [x] Add `app/robots.ts` with `Allow: /` and the canonical sitemap URL.
+- [x] Add `app/sitemap.ts` with only the canonical root URL; no private or invented routes are exposed.
+- [x] Update `.env.example` to document the canonical production URL.
+
+### Performance
+
+- [x] Replace the scroll-progress React state update with a direct rAF-throttled transform write.
+- [x] Coalesce custom-cursor pointer updates into one rAF per frame and cancel pending frames on leave.
+- [x] Cache the reduced-motion media query in the magnetic-button effect.
+- [x] Defer the `/api/github` request until the GitHub section is within 400 px of the viewport, while keeping retry behavior intact.
+- [x] Match the GitHub loading skeleton to the final card structure to reduce height shift.
+- [x] Keep existing fonts, animations, server/client boundaries, and the optimized navbar image unchanged.
+
+### Verification evidence
+
+| Check | Result |
+|---|---|
+| `npm run typecheck` | Passed |
+| `npm run lint` | Passed with no errors or warnings |
+| `npm run build` | Passed; `/`, `/_not-found`, icon, apple icon, OG image, Twitter image, `robots.txt`, and `sitemap.xml` are static; `/api/github` is dynamic |
+| Production smoke test | `/`, `/robots.txt`, `/sitemap.xml`, all four image routes, and `/api/github` returned HTTP 200 |
+| Rendered metadata | Canonical `https://my-portfolio-andhycode.vercel.app/`; `og:image` and `twitter:image` present with 1200 px width; 0 `localhost:3000` occurrences |
+| Rendered structure | `h1=1`, `h2=7`, `h3=10`, `h4=7`; hero named; one optimized logo image with `alt=""` inside a labelled home link |
+| Firefox 161 BiDi, normal motion | Initial `/api/github` requests 0, after scrolling to `#github` 1 request and 3 repository cards; scroll-progress transform changed from `matrix(0, …)` to `matrix(0.594, …)` and continued to `matrix(0.949, …)` at the bottom |
+| Firefox 161 BiDi, cursor | Pointer event produced `translate3d(160px, 240px, 0px) translate(-50%, -50%)` and opacity `1` |
+| Firefox 161 BiDi, responsive/console | No horizontal overflow at 1440 px or 375 px; 0 console errors and 0 exceptions |
+| Firefox 161 reduced-motion profile | Media query true, `scroll-behavior: auto`, cursor not mounted, caret animation `none`, static hero name plus primary role visible |
+| Lighthouse | Not run: `npx --no-install lighthouse` reports the package is missing, and no Chrome/Chromium binary is installed. Firefox 161 is present but Lighthouse requires Chrome. No scores are claimed. |
+| Production URL | `https://my-portfolio-andhycode.vercel.app` returned HTTP 302 to Vercel SSO with `x-robots-tag: noindex` at the time of the check. Deployment is not confirmed public. |
+
+### Remaining release checklist (not marked complete)
+
+- [ ] Make the deployed URL public so search engines can crawl it; the current Vercel SSO/noindex response blocks indexing regardless of the generated metadata.
+- [ ] Confirm the deployment environment uses the canonical `NEXT_PUBLIC_SITE_URL` if it differs from the repository website URL.
+- [ ] Review every section against `docs/DESIGN_SPEC.md` in a final content pass.
 - [ ] Verify all content is English and free of lorem ipsum.
 - [ ] Audit for invented projects, statistics, URLs, employers, or achievements.
 - [ ] Confirm every visible placeholder is clearly marked.
@@ -601,10 +652,10 @@ Firefox 161 over WebDriver BiDi against `next start -p 3100`, at 320, 375, 768, 
 - [ ] Confirm the CV link appears only when the PDF exists.
 - [ ] Confirm no dead buttons, dead links, or decorative-only controls.
 - [ ] Review the final commit history and messages.
-- [ ] Update `AGENTS.md`, `DESIGN_SPEC.md`, and this roadmap to match the final state.
 - [ ] Document setup, environment variables, and deployment steps.
-- [ ] Prepare the final commit and deployment checklist.
-- [ ] Wait for final approval before deploying.
+- [ ] Prepare the final deployment checklist and wait for final approval before deploying.
+
+Commit message: `feat: add SEO metadata, search files, and performance refinements`.
 
 ---
 
@@ -626,8 +677,8 @@ These items gate final content. They do not block structural work, but must not 
 - [x] Brand logo — `public/images/brand/logo-ab.svg` and `logo-ab.png`
 - [ ] CV PDF at `public/documents/cv.pdf`
 - [ ] Profile photo (optional)
-- [ ] Favicon and app icons
-- [ ] OG image
+- [x] Favicon and app icons — `app/icon.png` and `app/apple-icon.png`
+- [x] OG image — `app/opengraph-image.png` and `app/twitter-image.png`
 - [ ] Project screenshots
 
 ### Content
@@ -684,4 +735,4 @@ ed027da docs: record phase 5 implementation and verification
 d34cb6d fix: drop ineffective noscript reveal fallback
 ```
 
-Do not commit or push without explicit approval. Phase 5 is implemented and verified; Phase 6 audit work is implemented and committed locally, with publication status reported separately.
+Phase 5 is implemented and verified; Phase 6 audit work is implemented and committed locally, with publication status reported separately. Phase 7 is implemented, verified, committed, and pushed to `origin/main`.
