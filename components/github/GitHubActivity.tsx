@@ -38,7 +38,6 @@ function RepositoryCard({ repository }: { repository: GitHubRepository }) {
       href={repository.htmlUrl}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`${repository.name} on GitHub (opens in a new tab)`}
       className="group flex h-full flex-col rounded-2xl border border-border bg-surface/40 p-5 transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lg hover:shadow-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none motion-reduce:hover:translate-y-0"
     >
       <div className="flex items-start justify-between gap-3">
@@ -49,6 +48,7 @@ function RepositoryCard({ repository }: { repository: GitHubRepository }) {
           aria-hidden="true"
           className="size-4 shrink-0 text-muted transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary motion-reduce:transition-none"
         />
+        <span className="sr-only">(opens in a new tab)</span>
       </div>
 
       <p className="mt-3 flex-1 text-sm leading-6 text-muted">

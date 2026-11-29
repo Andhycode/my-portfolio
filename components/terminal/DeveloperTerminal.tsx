@@ -37,7 +37,6 @@ export function DeveloperTerminal() {
   const [historyIndex, setHistoryIndex] = useState(-1);
   const nextId = useRef(TERMINAL_WELCOME.length);
   const outputRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
   const { resolvedTheme, setTheme } = useTheme();
 
   useEffect(() => {
@@ -49,14 +48,13 @@ export function DeveloperTerminal() {
   }, [lines]);
 
   const appendLines = (kind: TerminalLine["kind"], textLines: readonly string[]) => {
-    setLines((current) => [
-      ...current,
-      ...textLines.map((text) => {
-        const line = createLine(nextId.current, kind, text);
-        nextId.current += 1;
-        return line;
-      }),
-    ]);
+    const appended = textLines.map((text) => {
+      const line = createLine(nextId.current, kind, text);
+      nextId.current += 1;
+      return line;
+    });
+
+    setLines((current) => [...current, ...appended]);
   };
 
   const submitCommand = (rawValue: string) => {
@@ -192,7 +190,6 @@ export function DeveloperTerminal() {
             {TERMINAL_PROMPT}
           </span>
           <input
-            ref={inputRef}
             id="terminal-input"
             type="text"
             value={value}

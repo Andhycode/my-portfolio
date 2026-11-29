@@ -75,6 +75,9 @@ export default function RootLayout({
         >
           Skip to content
         </a>
+        <noscript>
+          <style>{".reveal{opacity:1 !important;transform:none !important}"}</style>
+        </noscript>
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"
