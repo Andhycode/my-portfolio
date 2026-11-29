@@ -28,8 +28,8 @@ Rules:
 | 1 — Project Audit & Planning | Completed | `docs/PROJECT_AUDIT.md` (local only, excluded from Git) |
 | 2 — Foundation | Completed and committed | Commit `ff764e4` — `chore: initialize portfolio foundation` |
 | 3 — Navigation & Hero | Completed and committed | Commit `63ea6f2` — `feat: add floating navigation and hero section` |
-| 4 — Main Portfolio Sections | Completed and committed | Commit: current `HEAD`; final QA evidence below |
-| 5 — Advanced Features | Not started | — |
+| 4 — Main Portfolio Sections | Completed and committed | Commit `6c2c79b`; final QA evidence below |
+| 5 — Advanced Features | Completed and committed | Commits `6bf8aaa`, `739ff53`; verification below |
 | 6 — Testing & Optimization | Not started | — |
 | 7 — Final Review | Not started | — |
 
@@ -42,9 +42,11 @@ Commits on `main`:
 - `c6dfeaf` — `feat: add featured projects section with detail modal`
 - `1b531ab` — `feat: add experience and education sections`
 - `f5c2b039116cd0ad002858b0a6318b4ca6fea994` — `feat: implement contact section and footer`
-- `HEAD` — `fix: resolve phase 4 QA findings and close phase`
+- `6c2c79b` — `fix: resolve phase 4 QA findings and close phase`
+- `6bf8aaa` — `feat: add command palette, terminal, github activity, and email copy`
+- `739ff53` — `feat: add scroll progress, reveal, cursor, and magnetic effects`
 
-Working tree is clean after the Phase 4 closure commit.
+Phase 5 is implemented and committed. Documentation is updated in the same phase.
 
 ---
 
@@ -454,45 +456,72 @@ Headless Firefox 161 over WebDriver BiDi against the production build at `next s
 
 ## Phase 5 — Advanced Features
 
-**Status: Not started.**
+**Status: Completed and committed.**
 
 ### Developer Terminal
 
-- [ ] Build the simulated terminal with an allowlisted command set.
-- [ ] Add command history and keyboard navigation.
-- [ ] Use `aria-live` for output and keep the input labelled.
-- [ ] Ensure no OS command execution and no fake system data.
-- [ ] Disable output animation under reduced motion.
+- [x] Build the simulated terminal with an allowlisted command set. (`components/terminal/DeveloperTerminal.tsx`, `lib/terminal.ts`)
+- [x] Add command history and keyboard navigation. (Up/Down history, Enter to run.)
+- [x] Use `aria-live` for output and keep the input labelled. (`role="log"`, `aria-live="polite"`, visible label plus `aria-describedby`.)
+- [x] Ensure no OS command execution and no fake system data. (Pure switch over allowlisted commands; real portfolio data only.)
+- [x] Disable output animation under reduced motion. (No output animation; the reduced-motion rules also stop the caret and effects.)
 
 ### Command Palette
 
-- [ ] Add `Ctrl/Cmd + K` and a visible trigger.
-- [ ] Implement search, keyboard navigation, Enter, Escape, and focus trap.
-- [ ] Include only real actions: navigation, theme toggle, GitHub, copy email (when available), download CV (when the file exists).
-- [ ] Add an empty state and result counts.
-- [ ] Follow the combobox/listbox ARIA pattern.
+- [x] Add `Ctrl/Cmd + K` and a visible trigger. (Global shortcut plus navbar search button.)
+- [x] Implement search, keyboard navigation, Enter, Escape, and focus trap. (Native `<dialog>` plus combobox/listbox handlers.)
+- [x] Include only real actions: navigation, theme toggle, GitHub, copy email (when available), download CV (when the file exists). (No CV command is shown because no PDF exists.)
+- [x] Add an empty state and result counts.
+- [x] Follow the combobox/listbox ARIA pattern.
 
 ### GitHub Activity
 
-- [ ] Add `app/api/github/route.ts` with server-side caching.
-- [ ] Support optional `GITHUB_TOKEN`; never expose it to the client.
-- [ ] Render public repository data only.
-- [ ] Do not display contribution graphs or counts without a valid source.
-- [ ] Add loading, error, and empty states with no fabricated fallback.
+- [x] Add `app/api/github/route.ts` with server-side caching. (One-hour fetch revalidation and cache headers.)
+- [x] Support optional `GITHUB_TOKEN`; never expose it to the client. (Server-only environment variable.)
+- [x] Render public repository data only. (Forks and archived repositories are filtered out.)
+- [x] Do not display contribution graphs or counts without a valid source. (Not shown.)
+- [x] Add loading, error, and empty states with no fabricated fallback.
 
 ### Optional effects
 
-- [ ] Add section reveal animations with Motion, respecting reduced motion.
-- [ ] Consider custom cursor and magnetic buttons only if they remain accessible; disable on touch and reduced motion.
-- [ ] Add an optional easter egg or Konami interaction; sound off by default.
-- [ ] Avoid excessive glow, neon, gradients, and glassmorphism.
+- [x] Add section reveal animations with Motion, respecting reduced motion.
+- [x] Consider custom cursor and magnetic buttons only if they remain accessible; disable on touch and reduced motion. (Fine-pointer-only trailing ring and small magnetic offset; native cursor and selection remain intact.)
+- [ ] Add an optional easter egg or Konami interaction; sound off by default. (Deferred; optional and not part of the requested Phase 5 scope.)
+- [x] Avoid excessive glow, neon, gradients, and glassmorphism.
 
 ### Quality gates
 
-- [ ] Verify all new interactive features by keyboard.
-- [ ] Check performance impact of client components and animations.
-- [ ] Run typecheck, lint, and build.
-- [ ] Report changes and wait for approval.
+- [x] Verify all new interactive features by keyboard. (Code review of focus management, keyboard handlers, native dialog behavior, and labels; no browser automation was available for a live key-by-key walkthrough.)
+- [x] Check performance impact of client components and animations. (Client boundaries limited to interactive components; no new dependencies; production build succeeds.)
+- [x] Run typecheck, lint, and build. (All passed; see verification below.)
+- [x] Report changes and wait for approval. (Reported and committed under the user's explicit Phase 5 commit-and-push request.)
+
+### Phase 5 verification
+
+Commands run from the project root:
+
+```bash
+npm run typecheck
+npm run lint
+npm run build
+```
+
+Results:
+
+- `npm run typecheck` — passed.
+- `npm run lint` — passed with no errors or warnings.
+- `npm run build` — passed; `/` is static and `/api/github` is dynamic.
+- Production smoke test on port 3100: `/` returned `200`; `/api/github` returned `200` with real public data for `Andhycode` (3 public repositories at the time of the test).
+- Rendered HTML contains the `github`, `terminal`, `terminal-input`, and `main-content` targets, the command-palette trigger, the terminal prompt, and the copy-email control.
+- The manually edited Footer was not changed; its SHA-256 remains `f66eb37e1c52e99c495d89ae2f214fc00cb3beb96ae5c7a3cec132af517ffbdb`.
+
+Limitations:
+
+- No headless browser or browser automation tool is installed, so the keyboard walkthrough and visual checks are based on code review and SSR/API smoke tests rather than scripted interaction.
+- `GITHUB_TOKEN` is optional and was not configured; the route uses unauthenticated public data, cached for about an hour.
+- No CV PDF exists, so no download command is exposed.
+- The optional easter egg was intentionally not added.
+- GitHub data depends on the public API at request time; failures render the documented error state without fabricated data.
 
 ---
 
@@ -605,7 +634,9 @@ dd5193b feat: implement About and Skills sections with corresponding data models
 c6dfeaf feat: add featured projects section with detail modal
 1b531ab feat: add experience and education sections
 f5c2b03 feat: implement contact section and footer
-HEAD     fix: resolve phase 4 QA findings and close phase
+6c2c79b fix: resolve phase 4 QA findings and close phase
+6bf8aaa feat: add command palette, terminal, github activity, and email copy
+739ff53 feat: add scroll progress, reveal, cursor, and magnetic effects
 ```
 
-Do not commit or push without explicit approval. Phase 4 is complete; the next approved phase must be started only after the closure commit is reviewed.
+Do not commit or push without explicit approval. Phase 5 is implemented and verified; Phase 6 has not started.

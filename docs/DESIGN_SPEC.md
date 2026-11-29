@@ -206,7 +206,7 @@ Do not add scroll hijacking, scroll-snap traps, or custom scroll containers.
 - Center: navigation links at `md` and above. Items: Home, About, Skills, Projects, Experience, Contact.
 - Active item: `bg-surface`, full text color, `aria-current="location"`.
 - Inactive item: muted text, hover to full text color.
-- Right: theme toggle and, below `md`, the menu button.
+- Right: command palette trigger, theme toggle, and, below `md`, the menu button.
 - Focus rings: 2 px primary ring with background offset.
 
 ### Theme toggle
@@ -382,11 +382,12 @@ The About, Skills, Projects, Experience, and Contact sections are implemented in
 - Two balanced columns at `lg`: contact information on the left, form card on the right. Stack on smaller screens.
 - Left column: heading "Let's build something together.", the approved description, an email card, a WhatsApp card, and a "FOLLOW ME" icon row.
 - Email and WhatsApp values come from validated social data. GitHub, LinkedIn, and Instagram icons render only when their profile URLs are valid; never invent a destination.
+- The email card includes a keyboard-accessible "Copy email" control. It uses the Clipboard API with a legacy fallback, changes its label to "Copied" or "Copy failed", and announces the result through a polite live region.
 - Right column: "Send a Message" form with Name and Email side by side from `sm`, full-width Subject and Message fields, and a full-width malachite submit action.
 - The form validates required fields and email format, then opens the visitor's email app through `mailto:andhisan283@gmail.com`. The generated message includes the visitor's name, email, subject, and message.
 - No backend, storage, fake delivery message, or unverified response-time claim. A short note explains that submitting opens the visitor's email app.
 
-**Implemented:** `components/sections/Contact.tsx` and its focused child components follow this direction as of Milestone 4.
+**Implemented:** `components/sections/Contact.tsx` and its focused child components follow this direction. Phase 5 added the copy-email interaction.
 
 ### 9.6 Footer
 
@@ -450,14 +451,14 @@ The About, Skills, Projects, Experience, and Contact sections are implemented in
 
 ## 12. Developer Terminal
 
-**Planned (Phase 5).**
+**Implemented (Phase 5).**
 
 A safe, simulated terminal. It never executes OS commands.
 
 - Section with a terminal window styled like `HeroVisual`, but larger and interactive.
 - Prompt: `guest@andhika:~$`.
 - Input with a visible label and mono font; command history with arrow keys.
-- Allowlisted commands only: `help`, `whoami`, `about`, `skills`, `projects`, `experience`, `contact`, `theme`, `clear`.
+- Allowlisted commands only: `help`, `whoami`, `about`, `skills`, `projects`, `experience`, `contact`, `github`, `theme`, `clear`.
 - Unknown commands return a short, friendly message and a pointer to `help`.
 - Output is plain text; no HTML injection. Long output scrolls within the panel.
 - Output region uses `aria-live="polite"`; the input remains keyboard accessible.
@@ -465,11 +466,13 @@ A safe, simulated terminal. It never executes OS commands.
 - No fake system information, no fake uptime, no fake network calls.
 - Mobile: input stays above the keyboard; output has a bounded height.
 
+Implementation: `components/terminal/DeveloperTerminal.tsx`, `lib/terminal.ts`, and `data/terminal.ts`.
+
 ---
 
 ## 13. GitHub Activity
 
-**Planned (Phase 5).**
+**Implemented (Phase 5).**
 
 - Server route: `app/api/github/route.ts`.
 - Data: public repositories, primary language, stars, forks, topics, and update time.
@@ -481,26 +484,41 @@ A safe, simulated terminal. It never executes OS commands.
 - Error: short message plus a link to the GitHub profile. No fabricated fallback data.
 - Cards follow the project card language: border, surface, mono metadata, restrained hover.
 
+Implementation: the route filters forks and archived repositories, returns at most six cards, and shows a retry action in the error state. A small profile summary shows the real public repository and follower counts from the API.
+
 ---
 
 ## 14. Command Palette
 
-**Planned (Phase 5).**
+**Implemented (Phase 5).**
 
 - Shortcut: `Ctrl + K` on Windows/Linux, `Cmd + K` on macOS.
-- Also reachable from a visible trigger in the navbar or footer.
+- Also reachable from a visible trigger in the navbar.
 - Overlay with a centered panel, `max-w-xl`, search input at the top, result list below.
 - Results include section navigation and real actions only:
   - Go to Home, About, Skills, Projects, Experience, Contact.
+  - Go to the GitHub activity and Developer Terminal sections.
   - Toggle theme.
   - Open GitHub.
   - Copy email — only when an email exists.
-  - Download CV — only when the PDF exists.
+  - Download CV — only when the PDF exists. Not shown because no PDF exists.
 - Search filters by label and keywords; show at most eight results; display a clear empty state.
 - Keyboard: arrow keys move, Enter runs, Escape closes, Tab stays inside the dialog.
 - ARIA: combobox/listbox pattern with `aria-activedescendant`, labelled input, and result counts.
 - Focus returns to the trigger on close; background scroll is locked.
 - Reduced motion: instant appearance.
+
+Implementation: `components/command/CommandPalette.tsx` uses a native `<dialog>` opened with `showModal()`. The trigger is the search control in `components/navigation/Navbar.tsx`.
+
+### 14.1 Copy email, scroll progress, and pointer effects
+
+**Implemented (Phase 5).**
+
+- **Copy email:** the Contact email card has a 36 px-tall copy control. It writes the real address through the Clipboard API and falls back to a hidden textarea when permission is denied. The visible label changes to "Copied" or "Copy failed", and a polite live region announces the result.
+- **Scroll progress:** a 2 px bar fixed at the top of the viewport scales horizontally with the document scroll ratio. It uses a transform only and adds no layout work.
+- **Section reveal:** sections below the hero fade in and translate 16 px once when they enter the viewport. The hero stays immediately visible. Reduced motion shows static content.
+- **Custom cursor:** a 28 px trailing ring and a 4 px dot follow fine pointers. The native cursor is never hidden, and the overlay uses `pointer-events: none`, so clicking, selection, and accessibility are unaffected. It is not mounted on touch devices or when reduced motion is preferred.
+- **Magnetic buttons:** the two hero actions move at most 6 px toward the pointer. The effect is limited to mouse pointers, resets on leave and blur, and is disabled under reduced motion.
 
 ---
 
@@ -517,6 +535,9 @@ A safe, simulated terminal. It never executes OS commands.
 | HeroVisual float | 7.5–9 s loop | ease-in-out | 6 px rise, staggered delays |
 | HeroVisual light sweep | 11–13 s loop | linear | Low-opacity malachite, behind text |
 | HeroVisual hover | 200 ms | ease-out | Pause float, scale 1.05, subtle glow |
+| Scroll progress | — | — | Direct `scaleX`; no transition or layout animation |
+| Magnetic offset | 140 ms | ease-out | At most 6 px; fine pointers only |
+| Cursor trail | 100–150 ms | ease-out | Fine pointers only; not mounted under reduced motion |
 
 Rules:
 
@@ -566,6 +587,7 @@ Rules:
   - Menu and modal transitions are instant.
   - HeroVisual does not float or sweep.
   - No parallax, custom cursor, or magnetic effects.
+  - The scroll progress bar remains visible but does not animate.
 
 ### Targets and contrast
 
@@ -590,9 +612,11 @@ The following items are not yet complete. Track them in `docs/PROJECT_ROADMAP.md
 | Projects bento grid and detail modal | Implemented |
 | Projects category filters, lightbox, empty state | Deferred with reasons in §9.3 |
 | Footer | Implemented and preserved byte-for-byte |
-| Developer Terminal | Planned (Phase 5) |
-| GitHub Activity | Planned (Phase 5) |
-| Command Palette | Planned (Phase 5) |
+| Developer Terminal | Implemented (Phase 5) |
+| GitHub Activity | Implemented (Phase 5) |
+| Command Palette | Implemented (Phase 5) |
+| Copy email, scroll progress, reveal, cursor, magnetic buttons | Implemented (Phase 5) |
+| Optional easter egg | Deferred; optional and not requested |
 | Favicon, OG image, sitemap, robots | Planned (Phase 6) |
 
 Placeholders must remain clearly marked until the corresponding content or asset is provided.

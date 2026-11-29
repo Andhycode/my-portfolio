@@ -71,24 +71,28 @@ Versions below reflect `package.json`. Do not upgrade, downgrade, add, or remove
 ```text
 .
 ├── app/
+│   ├── api/github/route.ts  # Cached public GitHub data
 │   ├── globals.css          # Design tokens, base styles, reduced-motion rules
 │   ├── layout.tsx           # Fonts, metadata, theme provider, skip link
-│   └── page.tsx             # Composes Navbar, Hero, section placeholders
+│   └── page.tsx             # Composes navigation, sections, effects, palette
 ├── components/
-│   ├── layout/              # App-wide providers
+│   ├── command/             # Command Palette
+│   ├── contact/             # Contact details, form, socials, copy email
+│   ├── effects/             # Scroll progress, reveal, cursor, magnetic
+│   ├── github/              # GitHub activity UI
+│   ├── layout/              # Theme provider, Footer
 │   ├── navigation/          # Navbar, ThemeToggle
-│   ├── sections/            # Hero, HeroTyping, HeroVisual, SectionPlaceholder
+│   ├── projects/            # Project card, modal, preview, status badge
+│   ├── sections/            # Page sections
+│   ├── terminal/            # Developer Terminal
 │   └── ui/                  # Button, Container, IconButton, SectionHeading
-├── data/                    # Content and navigation data
-│   ├── navigation.ts
-│   ├── profile.ts
-│   └── sections.ts
+├── data/                    # Content, commands, terminal, navigation
 ├── docs/
 │   ├── DESIGN_SPEC.md
 │   ├── PROJECT_AUDIT.md     # Local only, excluded from Git
 │   └── PROJECT_ROADMAP.md
 ├── hooks/                   # useActiveSection, useTypewriter
-├── lib/                     # cn(), social URL validation
+├── lib/                     # Clipboard, GitHub, terminal, formatting, validation
 ├── public/
 │   └── images/brand/        # logo-ab.svg, logo-ab.png
 ├── types/                   # Shared TypeScript types
@@ -100,19 +104,11 @@ Versions below reflect `package.json`. Do not upgrade, downgrade, add, or remove
 └── tsconfig.json
 ```
 
-Planned additions (do not create until the relevant phase):
+Future additions (do not create until the relevant phase):
 
 ```text
-app/api/github/route.ts
-components/projects/         # Project card, bento grid, filters
-components/terminal/         # Developer Terminal
-components/command/          # Command Palette
-components/effects/          # Optional cursor or scroll effects
-components/github/           # GitHub activity UI
-data/projects.ts
-data/skills.ts
-public/documents/            # CV
-public/icons/
+public/documents/            # CV, only when supplied
+public/icons/                # Favicon and app icons (Phase 6)
 ```
 
 ---
